@@ -1,0 +1,42 @@
+/* ==== Cafer Ailesi ortak ayar ekranı 2 (02.12.2026, Cafer Bey seçti: iOS Ayarlar tarzı, her uygulamada birebir aynı).
+   Kaynak: telefon-apk-webview/scripts/cafer-ayar2.css. Kabuğun --bg --kart --tx --cizgi --ust değişkenlerini kullanır. ==== */
+.ca-ekran{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:400 19px/1.35 system-ui,"Segoe UI",Roboto,Arial,sans-serif;--ca-soluk:color-mix(in srgb,var(--tx) 72%,var(--bg));--ca-vurgu:color-mix(in srgb,var(--ust) 60%,var(--tx))}
+.ca-ekran[hidden]{display:none}
+.ca-ust{flex:none;display:flex;align-items:center;gap:6px;min-height:calc(56px + var(--ust-bosluk));padding:var(--ust-bosluk) 8px 0;border-bottom:1px solid var(--cizgi);background:var(--kart)}
+.ca-ust b{flex:1;min-width:0;text-align:center;font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-ust button{flex:none;width:104px;min-height:46px;border:0;background:none;color:var(--ca-vurgu);font:600 19px/1 system-ui,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;padding:0 6px}
+.ca-ust .ca-geri{text-align:left}.ca-ust .ca-bitti{text-align:right}.ca-ust .ca-geri[hidden]{display:block;visibility:hidden}
+.ca-govde{flex:1;min-height:0;overflow:auto;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(24px + var(--alt-bosluk)) max(16px,env(safe-area-inset-left,0px))}
+.ca-sayfa{max-width:720px;margin:0 auto}.ca-sayfa[hidden]{display:none}
+.ca-bb{margin:22px 16px 8px;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ca-soluk)}
+.ca-grup{background:var(--kart);border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--cizgi) 70%,transparent)}
+.ca-grup>*+*{border-top:1px solid var(--cizgi)}
+.ca-satir,.ca-secim button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ca-satir:disabled{opacity:.5}
+.ca-sim{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:700;flex:none}
+.ca-ad{flex:1;min-width:0}.ca-deger{color:var(--ca-soluk);font-size:18px;text-align:right}
+.ca-ok::after{content:"›";color:var(--ca-soluk);font-size:28px;line-height:1}
+.ca-dip{margin:8px 16px 0;font-size:15px;color:var(--ca-soluk)}
+.ca-grup>.ca-dip{margin:0;padding:10px 14px}
+.ca-satir:focus-visible,.ca-secim button:focus-visible,.ca-ust button:focus-visible,.ca-yazi button:focus-visible{outline:3px solid #e0b93a;outline-offset:-3px}
+.ca-secim button i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(128,128,128,.6);flex:none}
+.ca-secim button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--ca-vurgu);font-weight:700;font-size:22px}
+.ca-yazi{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;padding:12px 14px}
+.ca-yazi button{min-height:52px;border:0;border-radius:12px;background:var(--ust);color:#fff;font:700 22px/1 system-ui,Roboto,Arial,sans-serif;cursor:pointer}
+.ca-yazi button:disabled{opacity:.35}
+.ca-yazi .yz-orta{text-align:center;line-height:1.2}.ca-yazi .yz-orta b{display:block;font-size:20px}.ca-yazi .yz-orta span{font-size:15px;color:var(--ca-soluk)}
+.ca-ornek{margin:0;padding:12px 14px;overflow-wrap:anywhere}
+.ca-satir{padding-top:6px;padding-bottom:6px}.ca-ad small{display:block;margin-top:2px;font-size:15px;line-height:1.3;color:var(--ca-soluk);overflow-wrap:anywhere}
+.ca-anahtar{position:relative;flex:none;width:51px;height:31px;border-radius:16px;background:color-mix(in srgb,var(--tx) 24%,var(--kart));transition:background .2s}
+.ca-anahtar::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.ca-satir[aria-checked=true] .ca-anahtar{background:#248a3d}.ca-satir[aria-checked=true] .ca-anahtar::after{transform:translateX(20px)}
+.ca-ozel{padding:0}.ca-ozel:empty{display:none}
+@media (min-width:900px){
+  .ca-ekran{inset:max(24px,5vh) max(24px,calc((100vw - 1100px) / 2));border-radius:18px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 20px 50px rgba(0,0,0,.5)}
+  .ca-ust{padding-top:0;min-height:56px}.ca-ust .ca-geri{visibility:hidden}
+  .ca-govde{display:grid;grid-template-columns:400px 1fr;padding:0;overflow:hidden}
+  .ca-govde>.ca-sayfa{overflow:auto;max-width:none;margin:0;padding:4px 18px 24px;min-height:0}
+  .ca-govde>.ca-sayfa[data-sayfa=ana]{border-right:1px solid var(--cizgi)}
+  .ca-satir.ca-secili{background:color-mix(in srgb,var(--ust) 62%,#000);color:#fff}.ca-satir.ca-secili .ca-deger,.ca-satir.ca-secili .ca-ok::after{color:#fff}
+}
+/* ==== ortak ayar ekranı 2 sonu ==== */
