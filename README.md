@@ -4,7 +4,7 @@ Cafer Ailesi uygulamalarının ortak parçaları. **Ana kopya burasıdır**; uyg
 
 | Klasör | İçerik | Kullanan |
 |---|---|---|
-| `kotlin/tr/cafer/ortak/` | CaferAyar2, CaferSurum, CaferYazi, CaferHakkinda | Kotlin APK'lar (`import tr.cafer.ortak.*`) |
+| `kotlin/tr/cafer/ortak/` | CaferAyar2, CaferSurum, CaferYazi, CaferHakkinda, CaferCokme | Kotlin APK'lar (`import tr.cafer.ortak.*`) |
 | `web/` | cafer-ayar2.js/.css, cafer-tema.js, cafer-yazi.js, cafer-surum.js, cafer-ayar.js | WebView APK'lar ve Electron EXE'ler |
 | `test/` | kontrast.js, kalinti-tara.js, ayar2-dene.js | yayın öncesi denetimler |
 
