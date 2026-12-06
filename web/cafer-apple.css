@@ -1,0 +1,26 @@
+/* Cafer Ailesi ortak Apple görünümü (06.12.2026) — cafer-apple.js ile birlikte.
+   Burada yalnız ortak parçalar var: renk ve yazı değişkenleri, Mac pencere düğmeleri.
+   Her uygulama kendi stil dosyasında bu değişkenleri kendi öğelerine bağlar. */
+:root[data-tasarim="apple"] {
+  --ap-vurgu: #0E7C86;
+  --ap-altin: #C9A24B;
+  --ap-font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ap-r: 12px;
+}
+:root[data-tasarim="apple"][data-renk="mavi"] { --ap-vurgu: #007AFF; --ap-altin: #FF9F0A; }
+/* Koyu temalarda biraz açık tonlar (okunurluk) */
+:root[data-tasarim="apple"][data-theme="dark"], :root[data-tasarim="apple"][data-theme="turkuaz"] { --ap-vurgu: #14B8A6; --ap-altin: #E3C77A; }
+:root[data-tasarim="apple"][data-renk="mavi"][data-theme="dark"], :root[data-tasarim="apple"][data-renk="mavi"][data-theme="turkuaz"] { --ap-vurgu: #0A84FF; --ap-altin: #FFB340; }
+
+/* Mac pencere düğmeleri: kırmızı kapat, sarı küçült, yeşil büyüt. Yalnız çerçevesiz pencerede (data-cerceve="mac") görünür. */
+.ap-isiklar { display: none; align-items: center; gap: 9px; padding: 0 10px 0 4px; flex: none; -webkit-app-region: no-drag; }
+:root[data-cerceve="mac"] .ap-isiklar { display: flex; }
+.ap-isiklar button {
+  width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; font: 700 11px/1 system-ui, sans-serif; color: transparent;
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .18);
+}
+.ap-isiklar:hover button { color: rgba(0, 0, 0, .6); }
+.ap-isiklar .ap-kapat { background: #FF5F57; }
+.ap-isiklar .ap-kucult { background: #FEBC2E; }
+.ap-isiklar .ap-buyut { background: #28C840; }
