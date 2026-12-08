@@ -57,7 +57,8 @@
   function el(etiket, sinif, yazi) { var e = document.createElement(etiket); if (sinif) e.className = sinif; if (yazi != null) e.textContent = yazi; return e; }
   // Satır: { ad, alt (küçük açıklama, yazı ya da işlev), simge, renk, deger(), f(),
   //          anahtar: { al: () => bool, yaz: (bool) => {} }   → iOS aç/kapa düğmesi (satırın tamamı tıklanır)
-  //          secenek: { al: () => v, yaz: (v) => {}, liste: [[v, 'Ad', renk noktası?], ...] } → kendi alt sayfası, ✓ ile seçim (yaz Promise dönerse beklenir) }
+  //          secenek: { al: () => v, yaz: (v) => {}, liste: [[v, 'Ad', renk noktası?], ...] } → kendi alt sayfası, ✓ ile seçim (yaz Promise dönerse beklenir)
+//          sayfa: { baslik, satirlar: [satır...], dip } → kendi alt sayfası; içine anahtar (aç/kapa) satırları konur (08.12.2026) }
   function satir(o) {
     var b = el('button', 'ca-satir'); b.type = 'button';
     if (o.simge != null) { var s = el('span', 'ca-sim', o.simge); s.style.background = o.renk || '#8e8e93'; b.appendChild(s); }
@@ -115,6 +116,12 @@
     (o.gorunum || []).forEach(function (s) { gor.push(satirKur(s)); });
     if (gor.length) bolum(ana, 'Görünüm', gor);
     function satirKur(s) {
+      // s.sayfa: { baslik, satirlar, dip } → kendi alt sayfası (aç/kapa düğmeli satırlar için; Dosyalar 1.3.6, 08.12.2026)
+      if (s.sayfa) {
+        var pid = 'sec' + (++sSira);
+        bolum(altSayfa(pid, s.ad), s.sayfa.baslik || s.ad, s.sayfa.satirlar.map(satir), s.sayfa.dip);
+        return Object.assign(satir(Object.assign({}, s, { sayfa: null, f: function () { git(pid); } })), { _git: pid });
+      }
       if (!s.secenek) return satir(s);
       var id = 'sec' + (++sSira), sc = s.secenek, sp = altSayfa(id, s.ad);
       bolum(sp, s.ad, sc.liste.map(function (x) {
