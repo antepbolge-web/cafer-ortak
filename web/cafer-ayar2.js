@@ -172,7 +172,16 @@
       Object.keys(sayfalar).forEach(function (k) { sayfalar[k].hidden = !(k === ad || (g && k === 'ana')); });
       geri.hidden = g || ad === 'ana'; bas.textContent = g ? 'Ayarlar' : adlar[ad]; govde.scrollTop = 0; yenile();
     }
-    function ac() { ekran.hidden = false; git('ana'); if (o.dugme) o.dugme.setAttribute('aria-expanded', 'true'); bitti.focus(); }
+    // Yazı boyutu ayar ekranına da uysun (09.12.2026): ekran px ile çizildiği için zoom ile ölçeklenir.
+    // Sayfa kendisi html/body zoom'u ile ölçekliyorsa (alarm-pc, hava-pc) yalnız eksik kalan oran verilir, iki kez küçülmez.
+    function olcek() {
+      if (!Y) return;
+      var z = 1;
+      try { z = (parseFloat(getComputedStyle(document.documentElement).zoom) || 1) * (parseFloat(getComputedStyle(document.body).zoom) || 1); } catch (e) {}
+      var r = Y.oran() / z;
+      ekran.style.zoom = Math.abs(r - 1) < 0.01 ? '' : String(r);
+    }
+    function ac() { olcek(); ekran.hidden = false; git('ana'); if (o.dugme) o.dugme.setAttribute('aria-expanded', 'true'); bitti.focus(); }
     function kapat() { if (ekran.hidden) return; ekran.hidden = true; if (o.dugme) { o.dugme.setAttribute('aria-expanded', 'false'); o.dugme.focus(); } if (o.kapaninca) o.kapaninca(); }
     // Telefonun geri tuşu: alt sayfadaysa ana sayfaya, değilse kapat. true = ekran açıktı, iş görüldü
     function geriTus() { if (ekran.hidden) return false; if (!genis() && acik !== 'ana') git('ana'); else kapat(); return true; }
@@ -182,7 +191,8 @@
     document.addEventListener('keydown', tus, true);
     if (o.dugme) o.dugme.addEventListener('click', function () { if (ekran.hidden) ac(); else kapat(); });
     if (T && T.degisince) T.degisince(yenile);
-    if (Y && Y.degisince) Y.degisince(yenile);
+    // setTimeout: sayfanın kendi dinleyicisi html zoom'unu önce yazsın
+    if (Y && Y.degisince) Y.degisince(function () { yenile(); setTimeout(olcek, 0); });
     // yoket: ekranı yeniden kurmadan önce (ör. her açılışta güncel bilgiyle) eskisini kaldırır
     function yoket() { document.removeEventListener('keydown', tus, true); ekran.remove(); }
     return { ac: ac, kapat: kapat, yenile: yenile, geri: geriTus, yoket: yoket, acik: function () { return !ekran.hidden; }, ekran: ekran };
