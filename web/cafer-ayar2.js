@@ -58,7 +58,7 @@
   // Satır: { ad, alt (küçük açıklama, yazı ya da işlev), simge, renk, deger(), f(),
   //          anahtar: { al: () => bool, yaz: (bool) => {} }   → iOS aç/kapa düğmesi (satırın tamamı tıklanır)
   //          secenek: { al: () => v, yaz: (v) => {}, liste: [[v, 'Ad', renk noktası?], ...] } → kendi alt sayfası, ✓ ile seçim (yaz Promise dönerse beklenir)
-//          sayfa: { baslik, satirlar: [satır...], dip } → kendi alt sayfası; içine anahtar (aç/kapa) satırları konur (08.12.2026) }
+  //          sayfa: { baslik, satirlar: [satır...], dip } ya da { bolumler: [{ baslik, satirlar, dip }] } → kendi alt sayfası (08.12.2026) }
   function satir(o) {
     var b = el('button', 'ca-satir'); b.type = 'button';
     if (o.simge != null) { var s = el('span', 'ca-sim', o.simge); s.style.background = o.renk || '#8e8e93'; b.appendChild(s); }
@@ -99,9 +99,11 @@
     var govde = el('div', 'ca-govde'), ana = el('div', 'ca-sayfa'); ana.setAttribute('data-sayfa', 'ana');
     var sayfalar = { ana: ana }, adlar = { ana: 'Ayarlar' };
     function altSayfa(id, ad) { var s = el('div', 'ca-sayfa'); s.setAttribute('data-sayfa', id); s.hidden = true; sayfalar[id] = s; adlar[id] = ad; return s; }
-    var gor = [], sSira = 0;
+    var gor = [], sSira = 0, temaSatir = null;
     if (T) {
-      gor.push(Object.assign(satir({ ad: 'Tema', simge: '🎨', renk: '#0f8f83', deger: function () { var x = T.SECENEKLER.filter(function (s) { return s[0] === T.oku(); })[0]; return x ? x[1] : ''; }, f: function () { git('tema'); } }), { _git: 'tema' }));
+      // o.temaAyri (Dosyalar 1.3.8): Tema satırı ana sayfaya konmaz; uygulama onu { tema: true } ile kendi alt sayfasına koyar
+      temaSatir = Object.assign(satir({ ad: 'Tema', simge: '🎨', renk: '#0f8f83', deger: function () { var x = T.SECENEKLER.filter(function (s) { return s[0] === T.oku(); })[0]; return x ? x[1] : ''; }, f: function () { git('tema'); } }), { _git: 'tema' });
+      if (!o.temaAyri) gor.push(temaSatir);
       var ts = altSayfa('tema', 'Tema');
       bolum(ts, 'Tema', T.SECENEKLER.map(function (s) { var b = satir({ ad: s[1], nokta: NOKTA[s[0]] || '#888', secim: true, f: function () { T.sec(s[0]); yenile(); } }); b._tema = s[0]; return b; }));
       ts.appendChild(el('p', 'ca-dip', 'Otomatik: cihazın açık/koyu ayarını izler.'));
@@ -116,10 +118,13 @@
     (o.gorunum || []).forEach(function (s) { gor.push(satirKur(s)); });
     if (gor.length) bolum(ana, 'Görünüm', gor);
     function satirKur(s) {
-      // s.sayfa: { baslik, satirlar, dip } → kendi alt sayfası (aç/kapa düğmeli satırlar için; Dosyalar 1.3.6, 08.12.2026)
+      if (s.tema) return temaSatir;
+      // s.sayfa: { baslik, satirlar, dip } → kendi alt sayfası (aç/kapa düğmeli satırlar için; Dosyalar 1.3.6)
+      // 1.3.8: s.sayfa.bolumler: [{ baslik, satirlar, dip }] → alt sayfada birkaç bölüm; satırları seçenek/alt sayfa da olabilir
       if (s.sayfa) {
-        var pid = 'sec' + (++sSira);
-        bolum(altSayfa(pid, s.ad), s.sayfa.baslik || s.ad, s.sayfa.satirlar.map(satir), s.sayfa.dip);
+        var pid = 'sec' + (++sSira), ps = altSayfa(pid, s.ad);
+        if (s.sayfa.bolumler) s.sayfa.bolumler.forEach(function (b) { var st = (b.satirlar || []).filter(Boolean).map(satirKur).filter(Boolean); if (st.length) bolum(ps, b.baslik, st, b.dip); });
+        else bolum(ps, s.sayfa.baslik || s.ad, s.sayfa.satirlar.map(satir), s.sayfa.dip);
         return Object.assign(satir(Object.assign({}, s, { sayfa: null, f: function () { git(pid); } })), { _git: pid });
       }
       if (!s.secenek) return satir(s);
@@ -131,7 +136,7 @@
         deger: function () { var v = sc.al(), x = sc.liste.filter(function (y) { return String(y[0]) === String(v); })[0]; return x ? x[1] : ''; },
         f: function () { git(id); } })), { _git: id });
     }
-    (o.bolumler || []).forEach(function (b) { if (b) bolum(ana, b.baslik, (b.satirlar || []).map(satirKur), b.dip, b.ciz); });
+    (o.bolumler || []).forEach(function (b) { if (b) bolum(ana, b.baslik, (b.satirlar || []).filter(Boolean).map(satirKur).filter(Boolean), b.dip, b.ciz); });
     if (o.yedek) bolum(ana, 'Yedek ve veri', [satir({ ad: 'Yedekle', simge: '💾', renk: '#34c759', f: o.yedek.al }), satir({ ad: 'Geri yükle', simge: '↺', renk: '#007aff', f: o.yedek.yukle })], o.yedek.not);
     var hk = [];
     if (o.surum) hk.push(satir({ ad: 'Sürüm', simge: 'ℹ', renk: '#8e8e93', deger: function () { return o.surum; } }));
@@ -166,10 +171,15 @@
         if (b._git) b.classList.toggle('ca-secili', genis() && b._git === acik);
       });
     }
-    function git(ad) {
+    // yigin: alt sayfanın alt sayfası için geri yolu (1.3.8). geriDon=true: yığından çıkılırken çağrıldı
+    var yigin = [];
+    function git(ad, geriDon) {
+      if (ad === 'ana') yigin = []; else if (!geriDon && acik !== ad && !genis()) yigin.push(acik);
       var g = genis(); if (g && ad === 'ana') ad = sayfalar.tema ? 'tema' : (sayfalar.yazi ? 'yazi' : 'ana');
       acik = ad;
       Object.keys(sayfalar).forEach(function (k) { sayfalar[k].hidden = !(k === ad || (g && k === 'ana')); });
+      var ustAd = adlar[yigin[yigin.length - 1] || 'ana'];
+      geri.textContent = '‹ ' + (ustAd.length <= 9 ? ustAd : 'Geri');
       geri.hidden = g || ad === 'ana'; bas.textContent = g ? 'Ayarlar' : adlar[ad]; govde.scrollTop = 0; yenile();
     }
     // Yazı boyutu ayar ekranına da uysun (09.12.2026): ekran px ile çizildiği için zoom ile ölçeklenir.
@@ -181,12 +191,13 @@
       var r = Y.oran() / z;
       ekran.style.zoom = Math.abs(r - 1) < 0.01 ? '' : String(r);
     }
+    function geriGit() { git(yigin.pop() || 'ana', true); }
     function ac() { olcek(); ekran.hidden = false; git('ana'); if (o.dugme) o.dugme.setAttribute('aria-expanded', 'true'); bitti.focus(); }
     function kapat() { if (ekran.hidden) return; ekran.hidden = true; if (o.dugme) { o.dugme.setAttribute('aria-expanded', 'false'); o.dugme.focus(); } if (o.kapaninca) o.kapaninca(); }
     // Telefonun geri tuşu: alt sayfadaysa ana sayfaya, değilse kapat. true = ekran açıktı, iş görüldü
-    function geriTus() { if (ekran.hidden) return false; if (!genis() && acik !== 'ana') git('ana'); else kapat(); return true; }
+    function geriTus() { if (ekran.hidden) return false; if (!genis() && acik !== 'ana') geriGit(); else kapat(); return true; }
     function tus(e) { if (e.key === 'Escape' && !ekran.hidden) { e.stopPropagation(); geriTus(); } }
-    geri.onclick = function () { git('ana'); };
+    geri.onclick = geriGit;
     bitti.onclick = kapat;
     document.addEventListener('keydown', tus, true);
     if (o.dugme) o.dugme.addEventListener('click', function () { if (ekran.hidden) ac(); else kapat(); });
