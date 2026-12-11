@@ -73,12 +73,18 @@
     // yokNotu: cam şu an yoksa satırda görünecek yazı (ör. 'Program yeniden açılınca çalışır'); boşsa cihazda yok denir
     camDestek: function (v, yokNotu) { destek = !!v; destekYokNotu = yokNotu || ''; uygula(); },
     // CaferAyar2 satırları (Görünüm bölümü, Tema'nın altına)
-    satirlar: function () {
+    // s.appleYok (Depolama, 11.12.2026): programda Apple görünümü yok; listede Klasik + 5 palet, yalnız Tasarım satırı.
+    // Öbür programda Apple seçilirse bu programda Klasik görünür (data-tasarim="apple"'ın burada CSS'i yok).
+    satirlar: function (s) {
+      var yok = !!(s && s.appleYok);
+      var tas = { ad: 'Tasarım', simge: '⌘', renk: '#1c1c1e',
+        secenek: { al: function () { var v = gorunen(); return yok && v === 'apple' ? 'klasik' : v; }, yaz: gorunenSec,
+          liste: [['klasik', 'Klasik', 'linear-gradient(135deg,#26282b 50%,#0f9d8a 50%)']].concat(yok ? [] : [['apple', 'Apple', 'linear-gradient(135deg,#f5f5f7 50%,#0E7C86 50%)']], PALETLER.map(function (p) { return [p[0], p[1], p[3]]; })) },
+        dip: yok ? 'iOS, macOS, Material ve Windows 11 kendi renkleriyle gelir; seçiliyken Tema etkisizdir.'
+          : 'Apple: bilgisayarda Mac, telefonda iPhone görünümü. iOS, macOS, Material ve Windows 11 kendi renkleriyle gelir; seçiliyken Tema, Renk ve Cam etkisizdir.' };
+      if (yok) return [tas];
       return [
-        { ad: 'Tasarım', simge: '⌘', renk: '#1c1c1e',
-          secenek: { al: gorunen, yaz: gorunenSec,
-            liste: [['klasik', 'Klasik', 'linear-gradient(135deg,#26282b 50%,#0f9d8a 50%)'], ['apple', 'Apple', 'linear-gradient(135deg,#f5f5f7 50%,#0E7C86 50%)']].concat(PALETLER.map(function (s) { return [s[0], s[1], s[3]]; })) },
-          dip: 'Apple: bilgisayarda Mac, telefonda iPhone görünümü. iOS, macOS, Material ve Windows 11 kendi renkleriyle gelir; seçiliyken Tema, Renk ve Cam etkisizdir.' },
+        tas,
         { ad: 'Renk', simge: '●', renk: '#C9A24B',
           secenek: { al: function () { return oku('renk'); }, yaz: function (v) { sec('renk', v); },
             liste: [['turkuaz', 'Turkuaz-Altın', 'linear-gradient(135deg,#14A3A8 50%,#C9A24B 50%)'], ['mavi', 'Apple mavisi', '#007AFF']] },
