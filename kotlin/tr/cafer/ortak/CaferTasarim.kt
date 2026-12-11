@@ -1,0 +1,134 @@
+package tr.cafer.ortak
+
+import android.app.Activity
+import android.app.UiModeManager
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.view.WindowInsetsController
+
+/**
+ * Ailenin ek tasarımları (11.12.2026): iOS, macOS (açık / koyu), Android Material, Windows 11.
+ * İlk kez Hava 1.2.0'da (Tasarim.kt) çıktı; Cafer Bey telefonda deneyip onayladı, buraya taşındı.
+ *
+ * "aile" seçiliyken etkin() null döner ve hiçbir şey değişmez: ailenin 7 teması (CaferAyar2.Tema) geçerlidir.
+ * Seçim prefs "cafer_tasarim"/"secim" içinde; her uygulama kendi seçimini ayrı hatırlar.
+ * Kimlikler saklanır: sırayı ve adları değiştirme, yenisini sona ekle.
+ *
+ * Bir uygulamaya bağlamak:
+ *   1. Renk okunan her yerde: CaferTasarim.etkin(ctx)?.let { ...onun renkleri... } ?: getColor(R.color.x)
+ *   2. Ekranın onCreate'inde (setContentView'dan sonra): CaferTasarim.etkin(this)?.pencere(this)
+ *   3. Ayar ekranı: palet = t?.palet ?: Tema.palet(this); ayar.gorunum(listOf(CaferTasarim.satir(ayar, this)))
+ *      ve temaDegisti içinde CaferTasarim.uygula(this)
+ *   4. Renk klasörü seçen kod (Gorunum.ortu) tasarım etkinken aile temasını yok saymalı; imza'ya secim eklenmeli.
+ */
+class CaferTasarim(
+    val zemin: Int, val zemin2: Int,
+    /** Kart dolgusu; yarı saydam olabilir (macOS). Üst çubuk gibi gölgeli yerlerde kartDolu kullanılır. */
+    val kart: Int, val kartDolu: Int,
+    val yazi: Int, val soluk: Int,
+    val cizgi: Int, val cizgiDolu: Int,
+    val vurgu: Int,
+    /** Bilgi mavisi (ör. Hava'da yağış yüzdesi). */
+    val mavi: Int,
+    /** Kart köşesi ve düğme/hap köşesi, dp. */
+    val kose: Float, val hap: Float,
+    val koyu: Boolean,
+    /** Büyük rakamların yazı ailesi (Typeface.create). */
+    val font: String
+) {
+    /** Ortak ayar ekranının paleti aynı renklerden. */
+    val palet get() = CaferAyar2.Palet(zemin, kartDolu, yazi, soluk, cizgiDolu, koyu)
+
+    /** Sayfa zemini (soldan üstten sağa alta hafif geçiş). */
+    fun zeminCizim() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(zemin, zemin2))
+
+    /** Köşeli kutu: dolgu ve çizgi null verilirse çizilmez. koseDp verilmezse kart köşesi. */
+    fun kutu(c: Context, dolgu: Int? = kart, koseDp: Float = kose, cizgiRenk: Int? = cizgi) = GradientDrawable().apply {
+        val dp = c.resources.displayMetrics.density
+        if (dolgu != null) setColor(dolgu)
+        cornerRadius = koseDp * dp
+        if (cizgiRenk != null) setStroke(dp.toInt().coerceAtLeast(1), cizgiRenk)
+    }
+
+    /** Pencere zemini, durum ve gezinme çubuğu. setContentView'dan sonra çağrılır. */
+    fun pencere(a: Activity) {
+        a.window.setBackgroundDrawable(zeminCizim())
+        a.window.statusBarColor = zemin
+        a.window.navigationBarColor = zemin2
+        if (Build.VERSION.SDK_INT >= 30) {
+            val acikCubuk = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            a.window.insetsController?.setSystemBarsAppearance(if (koyu) 0 else acikCubuk, acikCubuk)
+        }
+    }
+
+    companion object {
+        val SECENEKLER = arrayOf(
+            "aile" to "Aile teması", "ios" to "iOS", "macos" to "macOS (koyu)",
+            "material" to "Android Material", "windows" to "Windows 11", "macosacik" to "macOS (açık)"
+        )
+        /** Ayar listesindeki sıra (saklanan kimlik sırasından bağımsız). */
+        private val LISTE = arrayOf("aile", "ios", "macosacik", "macos", "material", "windows")
+
+        private fun sp(c: Context) = c.getSharedPreferences("cafer_tasarim", Context.MODE_PRIVATE)
+
+        fun kayitli(c: Context): Boolean = sp(c).contains("secim")
+
+        fun secim(c: Context): String =
+            sp(c).getString("secim", "aile")?.takeIf { s -> SECENEKLER.any { it.first == s } } ?: "aile"
+
+        fun ad(c: Context): String = SECENEKLER.first { it.first == secim(c) }.second
+
+        fun kaydet(c: Context, id: String) {
+            sp(c).edit().putString("secim", id).apply()
+            uygula(c)
+        }
+
+        /** Seçili tasarım; "aile" ise null. */
+        fun etkin(c: Context): CaferTasarim? = when (secim(c)) {
+            "ios" -> CaferTasarim(
+                0xFFF2F2F7.toInt(), 0xFFF2F2F7.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
+                0xFF000000.toInt(), 0xFF6C6C70.toInt(), 0xFFE5E5EA.toInt(), 0xFFE5E5EA.toInt(),
+                0xFF007AFF.toInt(), 0xFF007AFF.toInt(), 14f, 18f, false, "sans-serif-thin")
+            "macos" -> CaferTasarim(
+                0xFF2B2D3A.toInt(), 0xFF1D1E26.toInt(), 0x14FFFFFF, 0xFF2C2D36.toInt(),
+                0xFFF5F5F7.toInt(), 0xFFA1A1A6.toInt(), 0x24FFFFFF, 0xFF3A3B45.toInt(),
+                0xFF0A84FF.toInt(), 0xFF64D2FF.toInt(), 12f, 7f, true, "sans-serif-light")
+            "macosacik" -> CaferTasarim(
+                0xFFECECEE.toInt(), 0xFFF6F6F7.toInt(), 0xCCFFFFFF.toInt(), 0xFFF6F6F7.toInt(),
+                0xFF1D1D1F.toInt(), 0xFF6E6E73.toInt(), 0xFFD2D2D7.toInt(), 0xFFD2D2D7.toInt(),
+                0xFF007AFF.toInt(), 0xFF007AFF.toInt(), 12f, 7f, false, "sans-serif-light")
+            "material" -> CaferTasarim(
+                0xFFF4F8F1.toInt(), 0xFFF4F8F1.toInt(), 0xFFE1EBDD.toInt(), 0xFFE1EBDD.toInt(),
+                0xFF191D17.toInt(), 0xFF42493F.toInt(), 0xFFC2CBBD.toInt(), 0xFFC2CBBD.toInt(),
+                0xFF3B6939.toInt(), 0xFF2C6BA8.toInt(), 28f, 20f, false, "sans-serif")
+            "windows" -> CaferTasarim(
+                0xFFEAF0F8.toInt(), 0xFFF3F3F3.toInt(), 0xBFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
+                0xFF1A1A1A.toInt(), 0xFF5D5D5D.toInt(), 0xFFE5E5E5.toInt(), 0xFFE5E5E5.toInt(),
+                0xFF005FB8.toInt(), 0xFF005FB8.toInt(), 8f, 4f, false, "sans-serif-medium")
+            else -> null
+        }
+
+        /** Gece/gündüz kipi: tasarım seçiliyse ona göre, değilse ailenin teması. */
+        fun uygula(c: Context) {
+            val t = etkin(c)
+            if (t == null) { CaferAyar2.Tema.uygula(c); return }
+            c.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
+                if (t.koyu) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO
+            )
+        }
+
+        /**
+         * Ayar ekranına "Tasarım ›" satırı: alt sayfayı kurar ve satırı döndürür.
+         * Kullanım: ayar.gorunum(listOf(CaferTasarim.satir(ayar, this)))  (ayar.ana'dan önce)
+         */
+        fun satir(ayar: CaferAyar2, a: Activity): CaferAyar2.Satir {
+            ayar.sayfa("tasarim", "Tasarım", listOf(CaferAyar2.Bolum("Tasarım", LISTE.map { id ->
+                CaferAyar2.Satir(SECENEKLER.first { it.first == id }.second, secili = secim(a) == id, tik = {
+                    if (secim(a) != id) { kaydet(a, id); a.recreate() }
+                })
+            }, "Yalnız bu uygulamada. Aile teması: Tema listesindeki seçim geçerli olur.")))
+            return CaferAyar2.Satir("Tasarım", "✦", 0xFF007AFF.toInt(), deger = ad(a), git = "tasarim")
+        }
+    }
+}
