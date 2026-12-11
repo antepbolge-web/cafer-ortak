@@ -24,3 +24,20 @@
 .ap-isiklar .ap-kapat { background: #FF5F57; }
 .ap-isiklar .ap-kucult { background: #FEBC2E; }
 .ap-isiklar .ap-buyut { background: #28C840; }
+
+/* Paletler (11.12.2026): iOS · macOS açık · macOS koyu · Android Material · Windows 11 — cafer-apple.js data-palet yazar.
+   Renkler telefondaki CaferTasarim.kt / cafer-tasarim.js ile aynı. Değişken adları Dosyalar ve Galeri'nin adlarıdır
+   (--bg, --card, --text, --muted, --line, --hover, --bar); başka programda bu adlar yoksa kendi adlarına bağla.
+   !important: programların kendi data-theme bloklarını ezmek için. */
+:root[data-palet="ios"] { --pl-zemin: #f2f2f7; --pl-kart: #ffffff; --pl-yazi: #000000; --pl-soluk: #6c6c70; --pl-cizgi: #e5e5ea; --pl-uzerinde: #e9e9ee; --pl-vurgu: #007aff; --pl-hap: 18px; --pl-font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-palet="macosacik"] { --pl-zemin: #ececee; --pl-kart: #fbfbfc; --pl-yazi: #1d1d1f; --pl-soluk: #6e6e73; --pl-cizgi: #d2d2d7; --pl-uzerinde: #e2e2e6; --pl-vurgu: #007aff; --pl-hap: 7px; --pl-font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-palet="macos"] { --pl-zemin: #2b2d3a; --pl-kart: #3c3d49; --pl-yazi: #f5f5f7; --pl-soluk: #b4b4ba; --pl-cizgi: #52535e; --pl-uzerinde: #474856; --pl-vurgu: #0a84ff; --pl-hap: 7px; --pl-font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-palet="material"] { --pl-zemin: #f4f8f1; --pl-kart: #e1ebdd; --pl-yazi: #191d17; --pl-soluk: #42493f; --pl-cizgi: #c2cbbd; --pl-uzerinde: #d5e2d0; --pl-vurgu: #3b6939; --pl-hap: 20px; --pl-font: Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-palet="windows"] { --pl-zemin: #eaf0f8; --pl-kart: #fafbfd; --pl-yazi: #1a1a1a; --pl-soluk: #5d5d5d; --pl-cizgi: #dcdfe4; --pl-uzerinde: #e3e9f2; --pl-vurgu: #005fb8; --pl-hap: 4px; --pl-font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-palet] {
+  --bg: var(--pl-zemin) !important; --card: var(--pl-kart) !important; --text: var(--pl-yazi) !important; --muted: var(--pl-soluk) !important;
+  --line: var(--pl-cizgi) !important; --hover: var(--pl-uzerinde) !important; --bar: var(--pl-kart) !important; --bar-text: var(--pl-yazi) !important;
+  --accent: var(--pl-vurgu) !important; --ap-vurgu: var(--pl-vurgu) !important; --ap-font: var(--pl-font) !important;
+}
+:root[data-palet] body { background: var(--pl-zemin); font-family: var(--pl-font); }
+:root[data-palet] .addr, :root[data-palet] input[type="search"], :root[data-palet] input[type="text"], :root[data-palet] .toolbar button { border-radius: var(--pl-hap) !important; }
