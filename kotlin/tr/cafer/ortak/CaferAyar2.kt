@@ -58,7 +58,8 @@ class CaferAyar2(
         val anahtar: Boolean? = null,
         val anahtarYaz: ((Boolean) -> Unit)? = null,
         val git: String? = null,
-        val tik: (() -> Unit)? = null
+        val tik: (() -> Unit)? = null,
+        val soluk: Boolean = false   // şu an etkisi olmayan ayar: satır soluk çizilir, dokunma yine çalışır
     )
 
     class Bolum(val baslik: String, val satirlar: List<Satir>, val dip: String? = null)
@@ -281,6 +282,7 @@ class CaferAyar2(
             y.background = android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf(karis(p.yazi, p.kart, 0.85f)), null, android.graphics.drawable.ColorDrawable(Color.WHITE))
         }
+        if (o.soluk) y.alpha = 0.5f
         return y
     }
 
