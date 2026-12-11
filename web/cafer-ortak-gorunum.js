@@ -17,6 +17,9 @@
     var g = { yazi: a.yazi, olcek: a.olcek, vurgu: a.vurgu };
     if (window.CaferTema) g.tema = CaferTema.oku();
     if (window.CaferApple) { g.tasarim = CaferApple.oku('tasarim'); g.renk = CaferApple.oku('renk'); g.cam = CaferApple.oku('cam'); g.palet = CaferApple.oku('palet'); }
+    // 12.12.2026 (PDF Araç 1.10.0): cafer-apple.js yerine telefondaki cafer-tasarim.js kullanan program. Kimlikler palet ile aynı
+    // (ios, macosacik, macos, material, windows); 'aile' = palet 'yok'. Tasarım/renk/cam gönderilmez, dosyadakiler korunur.
+    else if (window.CaferTasarim) g.palet = CaferTasarim.etkin() ? CaferTasarim.oku() : 'yok';
     return g;
   }
   // Vurgu rengi iki uygulamada farklı listeden: gelen renge en yakın kendi rengi seçilir
@@ -44,6 +47,7 @@
     try {
       if (window.CaferTema && j.tema && j.tema !== simdi.tema) CaferTema.sec(j.tema);
       if (window.CaferApple) ['palet', 'tasarim', 'renk', 'cam'].forEach(function (k) { if (j[k] && j[k] !== simdi[k]) CaferApple.sec(k, j[k]); });
+      else if (window.CaferTasarim && j.palet && j.palet !== simdi.palet) CaferTasarim.sec(j.palet === 'yok' ? 'aile' : j.palet);
       var d = {};
       if (j.yazi && j.yazi !== simdi.yazi) d.yazi = j.yazi;
       if (j.olcek && j.olcek !== simdi.olcek) d.olcek = j.olcek;
