@@ -29,6 +29,7 @@
     '.ca-satir{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:0 14px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}',
     '.ca-satir:disabled{opacity:.5}',
     '.ca-sim{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:700;flex:none}',
+    '.ca-sim svg{width:64%;height:64%}',
     '.ca-ad{flex:1;min-width:0}.ca-deger{color:var(--ca-soluk);font-size:18px;text-align:right}',
     '.ca-ok::after{content:"›";color:var(--ca-soluk);font-size:28px;line-height:1}',
     '.ca-dip{margin:8px 16px 0;font-size:15px;color:var(--ca-soluk)}.ca-grup>.ca-dip{margin:0;padding:10px 14px}',
@@ -61,7 +62,8 @@
   //          sayfa: { baslik, satirlar: [satır...], dip } ya da { bolumler: [{ baslik, satirlar, dip }] } → kendi alt sayfası (08.12.2026) }
   function satir(o) {
     var b = el('button', 'ca-satir'); b.type = 'button';
-    if (o.simge != null) { var s = el('span', 'ca-sim', o.simge); s.style.background = o.renk || '#8e8e93'; b.appendChild(s); }
+    // simge: tek harf/emoji ya da '<svg…' (Dosyalar 1.6.0, 13.12.2026: beyaz çizgi sembol, renkli kare zemin)
+    if (o.simge != null) { var s = el('span', 'ca-sim'); if (/^<svg[\s>]/.test(o.simge)) s.innerHTML = o.simge; else s.textContent = o.simge; s.style.background = o.renk || '#8e8e93'; b.appendChild(s); }
     if (o.nokta) { var n = el('span', 'ca-nokta'); n.style.background = o.nokta; b.appendChild(n); }
     var ad = el('span', 'ca-ad', o.ad); b.appendChild(ad);
     if (o.alt) { var al = el('small', null); al.setAttribute('data-alt', ''); al._deger = typeof o.alt === 'function' ? o.alt : function () { return o.alt; }; ad.appendChild(al); }
