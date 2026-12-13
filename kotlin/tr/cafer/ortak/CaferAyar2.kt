@@ -12,11 +12,22 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import kotlin.math.roundToInt
+
+/**
+ * Ayar satırı emojisinin ince çizgi karşılığı (13.12.2026, tek simge dili). Uygulama cafer-ortak/res'i
+ * kaynak klasörü olarak eklediyse çizgi simge çizilir, eklemediyse emoji kalır. Yeni emoji: buraya + res/drawable.
+ */
+private val CIZGI_SIMGE = mapOf(
+    "🎨" to "cafer_simge_tema", "Aa" to "cafer_simge_yazi", "✦" to "cafer_simge_tasarim",
+    "🔉" to "cafer_simge_ses", "⏱️" to "cafer_simge_sure", "🕌" to "cafer_simge_ay", "🔕" to "cafer_simge_zil_kapali",
+    "📍" to "cafer_simge_konum", "ℹ" to "cafer_simge_bilgi", "⟳" to "cafer_simge_yenile"
+)
 
 /**
  * Cafer Ailesi ortak ayar ekranı 2 — Kotlin uygulamaları (02.12.2026, pilot Cafer Adım 1.0.12).
@@ -242,7 +253,15 @@ class CaferAyar2(
             minimumHeight = dp(54)
             setPadding(dp(14), dp(8), dp(14), dp(8))
         }
-        if (o.simge != null) y.addView(yazi(o.simge, 16f, Color.WHITE, true).apply {
+        // 13.12.2026: bilinen emojinin ortak ince çizgi simgesi (cafer-ortak/res) uygulamada varsa o çizilir; yoksa emoji
+        val cizgi = o.simge?.let { CIZGI_SIMGE[it] }?.let { a.resources.getIdentifier(it, "drawable", a.packageName) } ?: 0
+        if (o.simge != null && cizgi != 0) y.addView(ImageView(a).apply {
+            setImageResource(cizgi)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+            setPadding(dp(6), dp(6), dp(6), dp(6))
+            background = GradientDrawable().apply { setColor(o.simgeRenk); cornerRadius = dp(8).toFloat() }
+        }, LinearLayout.LayoutParams(dp(32), dp(32)).apply { rightMargin = dp(14) })
+        else if (o.simge != null) y.addView(yazi(o.simge, 16f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             maxLines = 1
             background = GradientDrawable().apply { setColor(o.simgeRenk); cornerRadius = dp(8).toFloat() }
