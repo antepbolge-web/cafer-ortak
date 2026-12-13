@@ -3,6 +3,7 @@ package tr.cafer.ortak
 import android.app.Activity
 import android.app.UiModeManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.WindowInsetsController
@@ -64,11 +65,19 @@ class CaferTasarim(
 
     companion object {
         val SECENEKLER = arrayOf(
-            "aile" to "Aile teması", "ios" to "iOS", "macos" to "macOS (koyu)",
-            "material" to "Android Material", "windows" to "Windows 11", "macosacik" to "macOS (açık)"
+            "aile" to "Aile teması", "ios" to "iOS", "macos" to "macOS",
+            "material" to "Material", "windows" to "Windows", "macosacik" to "macOS"
         )
-        /** Ayar listesindeki sıra (saklanan kimlik sırasından bağımsız). */
-        private val LISTE = arrayOf("aile", "ios", "macosacik", "macos", "material", "windows")
+        /**
+         * Ayar listesi: ailenin standart 5 seçeneği (13.12.2026, web'deki cafer-apple.js ile aynı).
+         * macOS tek satır: Tema'nın gece/gündüz durumuna göre açık ya da koyu; eski "macosacik" kaydı da macOS sayılır.
+         */
+        private val LISTE = arrayOf("aile", "material", "windows", "ios", "macos")
+
+        private fun gece(c: Context) =
+            (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+        private fun macos(id: String) = id == "macos" || id == "macosacik"
 
         private fun sp(c: Context) = c.getSharedPreferences("cafer_tasarim", Context.MODE_PRIVATE)
 
@@ -85,7 +94,7 @@ class CaferTasarim(
         }
 
         /** Seçili tasarım; "aile" ise null. */
-        fun etkin(c: Context): CaferTasarim? = when (secim(c)) {
+        fun etkin(c: Context): CaferTasarim? = when (secim(c).let { if (macos(it)) (if (gece(c)) "macos" else "macosacik") else it }) {
             "ios" -> CaferTasarim(
                 0xFFF2F2F7.toInt(), 0xFFF2F2F7.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
                 0xFF000000.toInt(), 0xFF6C6C70.toInt(), 0xFFE5E5EA.toInt(), 0xFFE5E5EA.toInt(),
@@ -112,7 +121,8 @@ class CaferTasarim(
         /** Gece/gündüz kipi: tasarım seçiliyse ona göre, değilse ailenin teması. */
         fun uygula(c: Context) {
             val t = etkin(c)
-            if (t == null) { CaferAyar2.Tema.uygula(c); return }
+            // macOS gece/gündüzü ailenin Tema seçimine bırakır (Otomatik ise telefonun gece kipine)
+            if (t == null || macos(secim(c))) { CaferAyar2.Tema.uygula(c); return }
             c.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
                 if (t.koyu) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO
             )
@@ -124,10 +134,11 @@ class CaferTasarim(
          */
         fun satir(ayar: CaferAyar2, a: Activity): CaferAyar2.Satir {
             ayar.sayfa("tasarim", "Tasarım", listOf(CaferAyar2.Bolum("Tasarım", LISTE.map { id ->
-                CaferAyar2.Satir(SECENEKLER.first { it.first == id }.second, secili = secim(a) == id, tik = {
-                    if (secim(a) != id) { kaydet(a, id); a.recreate() }
+                val secili = secim(a) == id || (id == "macos" && macos(secim(a)))
+                CaferAyar2.Satir(SECENEKLER.first { it.first == id }.second, secili = secili, tik = {
+                    if (!secili) { kaydet(a, id); a.recreate() }
                 })
-            }, "Yalnız bu uygulamada. Aile teması: Tema listesindeki seçim geçerli olur.")))
+            }, "Yalnız bu uygulamada. Aile teması: Tema listesindeki seçim geçerli olur. macOS: Tema'daki Açık/Koyu seçimine göre açık ya da koyu görünür.")))
             return CaferAyar2.Satir("Tasarım", "✦", 0xFF007AFF.toInt(), deger = ad(a), git = "tasarim")
         }
     }
