@@ -28,9 +28,13 @@
   function oku(k) {
     try { return localStorage.getItem(A[k][0]) || A[k][1]; } catch (e) { return A[k][1]; }
   }
+  // Kullanıcının Tema seçimi koyu mu (palet data-theme'i zorlamadan önceki çözülmüş değer); 'macosoto' buna göre açık/koyu olur
+  var temaKoyu = /^(dark|turkuaz)$/.test(document.documentElement.getAttribute('data-theme') || '');
   function paletBul() {
     if (oku('tasarim') !== 'apple') return null;
     var p = oku('palet');
+    // 13.12.2026: 5'li listedeki tek "macOS" = 'macosoto': açık/koyu Tema'dan gelir
+    if (p === 'macosoto') p = temaKoyu ? 'macos' : 'macosacik';
     return PALETLER.filter(function (s) { return s[0] === p; })[0] || null;
   }
   function camAcik() { return destek && oku('tasarim') === 'apple' && !paletBul() && oku('cam') === 'acik'; }
@@ -47,13 +51,25 @@
     }
     if (p) zorlandi = true;
   }
-  // Ayar listesinin tek değeri: klasik | apple | palet kimliği
-  function gorunen() { var p = paletBul(); return p ? p[0] : oku('tasarim'); }
+  // 13.12.2026 (Cafer Bey kuralı): her uygulamada aynı 5 seçenek — Aile teması · iOS · macOS · Material · Windows.
+  // Telefonda iOS = Apple görünümü (uygulamanın kendi iOS CSS'i), macOS = palet; bilgisayarda macOS = Apple, iOS = palet.
+  // kip: 'pc' (Apple = macOS) | 'tel' (Apple = iOS) | 'yok' (uygulamada Apple CSS'i yok: iOS ve macOS ikisi de palet)
+  var kip = 'pc';
+  function gorunen() {
+    if (oku('tasarim') !== 'apple') return 'klasik';
+    var p = oku('palet');
+    if (p === 'macos' || p === 'macosacik' || p === 'macosoto') return 'macos';
+    if (p === 'ios' || p === 'material' || p === 'windows') return p;
+    return kip === 'tel' ? 'ios' : kip === 'yok' ? 'klasik' : 'macos';
+  }
   function gorunenSec(v) {
-    var p = PALETLER.some(function (s) { return s[0] === v; });
-    try { localStorage.setItem(A.palet[0], p ? v : 'yok'); } catch (e) {}
-    sec('tasarim', p ? 'apple' : v);
-    dinleyiciler.forEach(function (f) { try { f('palet', p ? v : 'yok'); } catch (e) {} });
+    var palet = 'yok';
+    if (v === 'material' || v === 'windows') palet = v;
+    else if (v === 'ios') palet = kip === 'tel' ? 'yok' : 'ios';
+    else if (v === 'macos') palet = kip === 'pc' ? 'yok' : 'macosoto';
+    try { localStorage.setItem(A.palet[0], palet); } catch (e) {}
+    sec('tasarim', v === 'klasik' ? 'klasik' : 'apple');
+    dinleyiciler.forEach(function (f) { try { f('palet', palet); } catch (e) {} });
   }
   function sec(k, v) {
     try { localStorage.setItem(A[k][0], v); } catch (e) {}
@@ -61,7 +77,7 @@
     dinleyiciler.forEach(function (f) { try { f(k, v); } catch (e) {} });
   }
   // Tema değişince CaferTema data-theme'i yeniden yazar; palet seçiliyse hemen ardından yeniden zorla
-  if (window.CaferTema && CaferTema.degisince) CaferTema.degisince(function () { if (paletBul()) uygula(); });
+  if (window.CaferTema && CaferTema.degisince) CaferTema.degisince(function (t, r) { temaKoyu = r === 'dark' || r === 'turkuaz'; if (paletBul()) uygula(); });
   uygula();
 
   window.CaferApple = {
@@ -75,23 +91,29 @@
     // CaferAyar2 satırları (Görünüm bölümü, Tema'nın altına)
     // s.appleYok (Depolama, 11.12.2026): programda Apple görünümü yok; listede Klasik + 5 palet, yalnız Tasarım satırı.
     // Öbür programda Apple seçilirse bu programda Klasik görünür (data-tasarim="apple"'ın burada CSS'i yok).
+    // s.telefon (13.12.2026): telefon uygulaması; Apple görünümü listede "iOS" adıyla durur
     satirlar: function (s) {
       var yok = !!(s && s.appleYok);
+      kip = yok ? 'yok' : (s && s.telefon) ? 'tel' : 'pc';
+      var apl = kip === 'tel' ? 'iOS' : 'macOS';
       var tas = { ad: 'Tasarım', simge: '⌘', renk: '#1c1c1e',
-        secenek: { al: function () { var v = gorunen(); return yok && v === 'apple' ? 'klasik' : v; }, yaz: gorunenSec,
-          liste: [['klasik', 'Klasik', 'linear-gradient(135deg,#26282b 50%,#0f9d8a 50%)']].concat(yok ? [] : [['apple', 'Apple', 'linear-gradient(135deg,#f5f5f7 50%,#0E7C86 50%)']], PALETLER.map(function (p) { return [p[0], p[1], p[3]]; })) },
-        dip: yok ? 'iOS, macOS, Material ve Windows 11 kendi renkleriyle gelir; seçiliyken Tema etkisizdir.'
-          : 'Apple: bilgisayarda Mac, telefonda iPhone görünümü. iOS, macOS, Material ve Windows 11 kendi renkleriyle gelir; seçiliyken Tema, Renk ve Cam etkisizdir.' };
+        secenek: { al: gorunen, yaz: gorunenSec,
+          liste: [['klasik', 'Aile teması', 'linear-gradient(135deg,#26282b 50%,#0f9d8a 50%)'],
+            ['ios', 'iOS', kip === 'tel' ? 'linear-gradient(135deg,#f2f2f7 50%,#0E7C86 50%)' : PALETLER[0][3]],
+            ['macos', 'macOS', kip === 'pc' ? 'linear-gradient(135deg,#f5f5f7 50%,#0E7C86 50%)' : 'linear-gradient(135deg,#ececee 50%,#2b2d3a 50%)'],
+            ['material', 'Material', PALETLER[3][3]], ['windows', 'Windows', PALETLER[4][3]]] },
+        dip: 'Bütün Cafer uygulamalarında aynı 5 seçenek. ' + (yok ? 'iOS ve macOS' : kip === 'tel' ? 'macOS' : 'iOS') +
+          ', Material ve Windows kendi renkleriyle gelir; macOS\'ta açık/koyu Tema\'dan seçilir.' };
       if (yok) return [tas];
       return [
         tas,
         { ad: 'Renk', simge: '●', renk: '#C9A24B',
           secenek: { al: function () { return oku('renk'); }, yaz: function (v) { sec('renk', v); },
             liste: [['turkuaz', 'Turkuaz-Altın', 'linear-gradient(135deg,#14A3A8 50%,#C9A24B 50%)'], ['mavi', 'Apple mavisi', '#007AFF']] },
-          dip: 'Apple tasarımında kullanılır.' },
+          dip: apl + ' tasarımında kullanılır.' },
         { ad: 'Cam efekti', simge: '◐', renk: '#5AC8FA',
           alt: function () {
-            if (oku('tasarim') !== 'apple') return 'Apple tasarımında çalışır';
+            if (oku('tasarim') !== 'apple') return apl + ' tasarımında çalışır';
             if (paletBul()) return 'Bu tasarımda kapalı';
             return destek ? 'Menü ve çubuklar buzlu cam gibi' : (destekYokNotu || 'Bu cihazda yok (Windows 11 gerekir)');
           },

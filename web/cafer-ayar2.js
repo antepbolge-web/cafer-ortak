@@ -99,7 +99,7 @@
     var govde = el('div', 'ca-govde'), ana = el('div', 'ca-sayfa'); ana.setAttribute('data-sayfa', 'ana');
     var sayfalar = { ana: ana }, adlar = { ana: 'Ayarlar' };
     function altSayfa(id, ad) { var s = el('div', 'ca-sayfa'); s.setAttribute('data-sayfa', id); s.hidden = true; sayfalar[id] = s; adlar[id] = ad; return s; }
-    var gor = [], sSira = 0, temaSatir = null;
+    var gor = [], sSira = 0, temaSatir = null, yaziSatir = null;
     if (T) {
       // o.temaAyri (Dosyalar 1.3.8): Tema satırı ana sayfaya konmaz; uygulama onu { tema: true } ile kendi alt sayfasına koyar
       temaSatir = Object.assign(satir({ ad: 'Tema', simge: '🎨', renk: '#0f8f83', deger: function () { var x = T.SECENEKLER.filter(function (s) { return s[0] === T.oku(); })[0]; return x ? x[1] : ''; }, f: function () { git('tema'); } }), { _git: 'tema' });
@@ -109,7 +109,9 @@
       ts.appendChild(el('p', 'ca-dip', 'Otomatik: cihazın açık/koyu ayarını izler.'));
     }
     if (Y) {
-      gor.push(Object.assign(satir({ ad: 'Yazı boyutu', simge: 'Aa', renk: '#5856d6', deger: function () { return Y.ADLAR[Y.secim()]; }, f: function () { git('yazi'); } }), { _git: 'yazi' }));
+      // o.yaziAyri (Dosyalar 1.5.0, 13.12.2026): temaAyri gibi; uygulama satırı { yazi: true } ile kendi alt sayfasına koyar
+      yaziSatir = Object.assign(satir({ ad: 'Yazı boyutu', simge: 'Aa', renk: '#5856d6', deger: function () { return Y.ADLAR[Y.secim()]; }, f: function () { git('yazi'); } }), { _git: 'yazi' });
+      if (!o.yaziAyri) gor.push(yaziSatir);
       var ys = altSayfa('yazi', 'Yazı boyutu');
       bolum(ys, 'Yazı boyutu', Y.ADLAR.map(function (a, i) { var b = satir({ ad: a, secim: true, f: function () { Y.sec(i); yenile(); } }); b._yazi = i; return b; }));
       ys.appendChild(el('p', 'ca-ornek', 'Örnek yazı: Bugün yurtta veli toplantısı var.'));
@@ -119,6 +121,7 @@
     if (gor.length) bolum(ana, 'Görünüm', gor);
     function satirKur(s) {
       if (s.tema) return temaSatir;
+      if (s.yazi) return yaziSatir;
       // s.sayfa: { baslik, satirlar, dip } → kendi alt sayfası (aç/kapa düğmeli satırlar için; Dosyalar 1.3.6)
       // 1.3.8: s.sayfa.bolumler: [{ baslik, satirlar, dip }] → alt sayfada birkaç bölüm; satırları seçenek/alt sayfa da olabilir
       if (s.sayfa) {
