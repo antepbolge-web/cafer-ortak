@@ -56,6 +56,11 @@ class CaferDizilim(
 
     private val cipler = mutableListOf<Pair<String, TextView>>()
     private val dizDugmeleri = mutableListOf<ImageView>()
+    private val aciklama = TextView(c).apply {
+        textSize = 14f
+        setTextColor(renk.yazi)
+        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }
     private val kutu: EditText
 
     init {
@@ -107,25 +112,30 @@ class CaferDizilim(
             cipler += k to t
             cipSatir.addView(t, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6f) })
         }
-        satir.addView(HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false; addView(cipSatir) },
+        satir.addView(HorizontalScrollView(c).apply { isHorizontalScrollBarEnabled = false
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(24f))
+            addView(cipSatir) },
             LinearLayout.LayoutParams(0, -2, 1f))
         val diz = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(2f), dp(2f), dp(2f), dp(2f))
             background = GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(renk.cizgi) }
         }
+        val hedef = kotlin.math.ceil(48f * c.resources.displayMetrics.density).toInt()
         for (n in 1..3) {
             val d = ImageView(c).apply {
                 setImageDrawable(Cizim(n, renk.yazi))
-                setPadding(dp(7f), dp(5f), dp(7f), dp(5f))
+                setPadding(dp(13f), dp(13f), dp(13f), dp(13f))
                 contentDescription = if (n == 1) "Liste" else "$n sütun"
                 setOnClickListener { sutunSec(n) }
             }
             dizDugmeleri += d
-            diz.addView(d, LinearLayout.LayoutParams(dp(32f), dp(28f)))
+            diz.addView(d, LinearLayout.LayoutParams(hedef, hedef))
         }
         satir.addView(diz, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6f) })
         kok.addView(satir, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16f), 0, dp(16f), dp(4f)) })
+        kok.addView(aciklama, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16f), 0, dp(16f), dp(4f)) })
         boya()
     }
 
@@ -138,9 +148,13 @@ class CaferDizilim(
                 if (secili) setColor(renk.vurgu) else { setColor(renk.kart); setStroke(dp(1f), renk.cizgi) }
             }
         }
+        val etkin = etkinSutun()
+        aciklama.visibility = if (etkin < sutun) View.VISIBLE else View.GONE
+        if (etkin < sutun) aciklama.text = "$sutun sütun sığmadı. $etkin sütun gösteriliyor."
         dizDugmeleri.forEachIndexed { i, d ->
-            d.background = if (i + 1 == sutun) GradientDrawable().apply { cornerRadius = dp(7f).toFloat(); setColor(renk.kart) } else null
-            d.alpha = if (i + 1 == sutun) 1f else 0.55f
+            d.isSelected = i + 1 == etkin
+            d.background = if (i + 1 == etkin) GradientDrawable().apply { cornerRadius = dp(7f).toFloat(); setColor(renk.kart) } else null
+            d.alpha = if (i + 1 == etkin) 1f else 0.55f
         }
     }
 
@@ -156,8 +170,8 @@ class CaferDizilim(
     fun etkinSutun(): Int {
         val m = c.resources.displayMetrics
         val genislik = m.widthPixels / m.density - 32
-        val enAz = KART_DP * c.resources.configuration.fontScale
-        return sutun.coerceAtMost(maxOf(1, (genislik / enAz).toInt()))
+        val enAz = maxOf(118f, KART_DP * c.resources.configuration.fontScale)
+        return sutun.coerceAtMost(maxOf(1, ((genislik + 8) / (enAz + 8)).toInt()))
     }
 
     /** Arama boşsa true; değilse metinlerden biri aramayı içeriyorsa (Türkçe küçük harfle). */
@@ -218,7 +232,7 @@ class CaferDizilim(
     }
 
     companion object {
-        /** Bir kartın en dar hali (dp, yazı ölçeği 1'de). 393 dp ekranda yazı 1,25 iken 3 sütun sığar. */
+        /** Bir kartın en dar hali (dp, yazı ölçeği 1'de). Kontroller için ayrıca en az 118 dp gerekir. */
         const val KART_DP = 92f
     }
 }
