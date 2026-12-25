@@ -30,18 +30,38 @@
   }
   // Kullanıcının Tema seçimi koyu mu (palet data-theme'i zorlamadan önceki çözülmüş değer); 'macosoto' buna göre açık/koyu olur
   var temaKoyu = /^(dark|turkuaz)$/.test(document.documentElement.getAttribute('data-theme') || '');
+  // macOS Tahoe (25.12.2026): sayfa <html data-tahoe-var> yazıyorsa varsayılan tasarımdır (cafer-tahoe.css).
+  // Seçimi ve kendi renk/cam ayarı ayrı anahtarlardadır: ortak görünüm dosyası (gorunum.json) değişmez, Tahoe'ya henüz
+  // geçmemiş programlar etkilenmez. Kullanıcı başka bir tasarım seçerse (burada ya da öbür programda) Tahoe kapanır.
+  var tahoeVar = document.documentElement.hasAttribute('data-tahoe-var');
+  var T = { acik: ['cafer_tahoe', 'acik'], renk: ['cafer_tahoe_renk', 'mavi'], cam: ['cafer_tahoe_cam', 'acik'] };
+  function tOku(k) { try { return localStorage.getItem(T[k][0]) || T[k][1]; } catch (e) { return T[k][1]; } }
+  function tYaz(k, v) { try { localStorage.setItem(T[k][0], v); } catch (e) {} }
+  // Bu programda Tahoe'nun ilk açıldığı an: ortak dosyadaki daha eski tasarım seçimi Tahoe'yu kapatmaz
+  var tIlk = 0;
+  if (tahoeVar) try { tIlk = Number(localStorage.getItem('cafer_tahoe_ilk')) || Date.now(); localStorage.setItem('cafer_tahoe_ilk', tIlk); } catch (e) {}
+  function tahoe() { return tahoeVar && tOku('acik') === 'acik'; }
+  // Ekranda geçerli olan değer (Tahoe açıkken onunki)
+  function etkin(k) { return !tahoe() ? oku(k) : k === 'tasarim' ? 'apple' : k === 'palet' ? 'yok' : tOku(k); }
+  function etkinSec(k, v) {
+    if (!tahoe()) return sec(k, v);
+    tYaz(k, v); uygula();
+    dinleyiciler.forEach(function (f) { try { f(k, v); } catch (e) {} });
+  }
   function paletBul() {
+    if (tahoe()) return null;
     if (oku('tasarim') !== 'apple') return null;
     var p = oku('palet');
     // 13.12.2026: 5'li listedeki tek "macOS" = 'macosoto': açık/koyu Tema'dan gelir
     if (p === 'macosoto') p = temaKoyu ? 'macos' : 'macosacik';
     return PALETLER.filter(function (s) { return s[0] === p; })[0] || null;
   }
-  function camAcik() { return destek && oku('tasarim') === 'apple' && !paletBul() && oku('cam') === 'acik'; }
+  function camAcik() { return destek && etkin('tasarim') === 'apple' && !paletBul() && etkin('cam') === 'acik'; }
   function uygula() {
     var r = document.documentElement, p = paletBul();
-    r.setAttribute('data-tasarim', oku('tasarim'));
-    r.setAttribute('data-renk', oku('renk'));
+    r.setAttribute('data-tasarim', etkin('tasarim'));
+    r.setAttribute('data-renk', etkin('renk'));
+    if (tahoe()) r.setAttribute('data-tahoe', 'acik'); else r.removeAttribute('data-tahoe');
     r.setAttribute('data-cam', camAcik() ? 'acik' : 'kapali');
     if (p) { r.setAttribute('data-palet', p[0]); r.setAttribute('data-theme', p[2] ? 'dark' : 'light'); }
     else {
@@ -56,6 +76,7 @@
   // kip: 'pc' (Apple = macOS) | 'tel' (Apple = iOS) | 'yok' (uygulamada Apple CSS'i yok: iOS ve macOS ikisi de palet)
   var kip = 'pc';
   function gorunen() {
+    if (tahoe()) return 'macos';
     if (oku('tasarim') !== 'apple') return 'klasik';
     var p = oku('palet');
     if (p === 'macos' || p === 'macosacik' || p === 'macosoto') return 'macos';
@@ -71,8 +92,10 @@
     sec('tasarim', v === 'klasik' ? 'klasik' : 'apple');
     dinleyiciler.forEach(function (f) { try { f('palet', palet); } catch (e) {} });
   }
-  function sec(k, v) {
+  // zaman: seçim ortak görünüm dosyasından geldiyse dosyanın zamanı (cafer-ortak-gorunum.js)
+  function sec(k, v, zaman) {
     try { localStorage.setItem(A[k][0], v); } catch (e) {}
+    if (tahoeVar && !(zaman <= tIlk) && (k === 'tasarim' || k === 'palet')) tYaz('acik', oku('tasarim') === 'apple' && /^(yok|macos|macosacik|macosoto)$/.test(oku('palet')) ? 'acik' : 'kapali');
     uygula();
     dinleyiciler.forEach(function (f) { try { f(k, v); } catch (e) {} });
   }
@@ -84,6 +107,12 @@
     palet: function () { var p = paletBul(); return p ? p[0] : ''; },
     oku: oku,
     sec: sec,
+    tahoe: tahoe,
+    etkin: etkin,
+    etkinSec: etkinSec,
+    // Ayar yedeği: Tahoe'nun kendi üç değeri
+    tahoeAl: function () { return { acik: tOku('acik'), renk: tOku('renk'), cam: tOku('cam') }; },
+    tahoeKoy: function (o) { ['acik', 'renk', 'cam'].forEach(function (k) { if (o && o[k]) tYaz(k, o[k]); }); uygula(); dinleyiciler.forEach(function (f) { try { f('tasarim', etkin('tasarim')); } catch (e) {} }); },
     camAcik: camAcik,
     degisince: function (f) { dinleyiciler.push(f); },
     // yokNotu: cam şu an yoksa satırda görünecek yazı (ör. 'Program yeniden açılınca çalışır'); boşsa cihazda yok denir
@@ -108,16 +137,16 @@
       return [
         tas,
         { ad: 'Renk', simge: '●', renk: '#C9A24B',
-          secenek: { al: function () { return oku('renk'); }, yaz: function (v) { sec('renk', v); },
+          secenek: { al: function () { return etkin('renk'); }, yaz: function (v) { etkinSec('renk', v); },
             liste: [['turkuaz', 'Turkuaz-Altın', 'linear-gradient(135deg,#14A3A8 50%,#C9A24B 50%)'], ['mavi', 'Apple mavisi', '#007AFF']] },
           dip: apl + ' tasarımında kullanılır.' },
         { ad: 'Cam efekti', simge: '◐', renk: '#5AC8FA',
           alt: function () {
-            if (oku('tasarim') !== 'apple') return apl + ' tasarımında çalışır';
+            if (etkin('tasarim') !== 'apple') return apl + ' tasarımında çalışır';
             if (paletBul()) return 'Bu tasarımda kapalı';
             return destek ? 'Menü ve çubuklar buzlu cam gibi' : (destekYokNotu || 'Bu cihazda yok (Windows 11 gerekir)');
           },
-          anahtar: { al: function () { return oku('cam') === 'acik'; }, yaz: function (v) { sec('cam', v ? 'acik' : 'kapali'); } } }
+          anahtar: { al: function () { return etkin('cam') === 'acik'; }, yaz: function (v) { etkinSec('cam', v ? 'acik' : 'kapali'); } } }
       ];
     }
   };

@@ -1,0 +1,51 @@
+/* Cafer Ailesi ortak macOS Tahoe görünümü (25.12.2026, Cafer Bey önizlemede onayladı).
+   Yalnız <html data-tahoe-var> yazan programda çalışır; cafer-apple.js data-tahoe="acik" ekler.
+   Burada renkler, cam kapsül, menü, pencere ve kaydırma çubuğu var; yerleşimi her program kendi stil dosyasında kurar.
+   Program değişken adları: --bg --card --text --muted --line --hover --accent (Dosyalar ve Galeri). */
+.kap { display: contents; }
+.th-yalniz { display: none !important; }
+:root[data-tahoe] {
+  --bg: #ffffff; --card: #ffffff; --text: #1d1d1f; --muted: #636368; --line: #e3e4e8; --hover: #f0f1f4;
+  --th-zemin: #e4eaf2; --th-panel: rgba(255,255,255,.72); --th-kap: #ffffff; --th-ust: rgba(0,0,0,.055); --th-kart: #f5f5f7;
+  --th-kenar: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(0,0,0,.09), 0 2px 9px rgba(20,40,80,.10);
+  --th-menu: rgba(255,255,255,.80);
+}
+:root[data-tahoe][data-theme="acikgri"] { --bg: #f4f4f7; --hover: #e8e8ed; --line: #d8d8de; --th-zemin: #d9dbe1; --th-kart: #ffffff; }
+:root[data-tahoe][data-theme="papirus"] { --bg: #fbf5e6; --card: #fffaf0; --text: #3b2f1e; --muted: #6f5f45; --line: #dccca6; --hover: #f1e6cc; --th-zemin: #eadfc4; --th-panel: rgba(255,250,240,.75); --th-kap: #fffaf0; --th-kart: #f5ecd7; --th-menu: rgba(255,250,240,.86); }
+:root[data-tahoe][data-theme="dark"] { --bg: #1e1f23; --card: #2a2b31; --text: #f5f5f7; --muted: #b0b0b7; --line: #3a3b42; --hover: #303138; --th-zemin: #121317; --th-panel: rgba(46,48,56,.70); --th-kap: #3a3b42; --th-ust: rgba(255,255,255,.08); --th-kart: #292a30; --th-menu: rgba(44,45,52,.82); }
+:root[data-tahoe][data-theme="turkuaz"] { --bg: #0a2a2c; --card: #103a3d; --text: #eaf6f4; --muted: #a9cac6; --line: #1e5256; --hover: #164a4e; --th-zemin: #051b1d; --th-panel: rgba(18,62,66,.72); --th-kap: #18494d; --th-ust: rgba(255,255,255,.08); --th-kart: #0f3639; --th-menu: rgba(16,58,61,.86); }
+:root[data-tahoe]:is([data-theme="dark"], [data-theme="turkuaz"]) { --th-kenar: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.10), 0 2px 9px rgba(0,0,0,.32); }
+/* Seçili satırda beyaz yazı okunsun diye dolgu Tahoe mavisinin bir ton koyusu (karşıtlık 4,5+) */
+:root[data-tahoe] { --th-secim: #0068d9; }
+:root[data-tahoe][data-renk="turkuaz"] { --th-secim: #0b6f78; }
+
+/* Cam kapsül: birbirine ait simge düğmeleri */
+:root[data-tahoe] .kap { display: flex; align-items: center; flex: none; height: 36px; padding: 0 3px; border-radius: 999px; background: var(--th-kap); box-shadow: var(--th-kenar); }
+:root[data-tahoe] .th-yalniz { display: grid !important; }
+
+/* Sağ tık ve açılır menü */
+:root[data-tahoe] .ctx { padding: 6px; border: 0; border-radius: 16px; background: var(--th-menu); -webkit-backdrop-filter: saturate(180%) blur(26px); backdrop-filter: saturate(180%) blur(26px); box-shadow: var(--th-kenar), 0 16px 44px rgba(0,0,0,.28); font-size: calc(var(--fs, 15px) * .92); }
+:root[data-tahoe] .ctx button { min-height: 28px; padding: 4px 10px; border-radius: 9px; color: var(--text); }
+:root[data-tahoe] .ctx .mi svg { width: 17px; height: 17px; color: var(--text); }
+:root[data-tahoe] .ctx .head { padding: 3px 10px 5px; }
+:root[data-tahoe] .ctx .sep { margin: 5px 10px; }
+:root[data-tahoe] .ctx button:hover:not(:disabled) { background: var(--th-secim); color: #fff; }
+:root[data-tahoe] .ctx button:hover:not(:disabled) :is(.mk, .mi svg) { color: #fff; }
+
+/* Uyarı ve soru pencereleri */
+:root[data-tahoe] .modal { background: rgba(0,0,0,.28); }
+:root[data-tahoe] .modal .box { border-radius: 26px; box-shadow: var(--th-kenar), 0 24px 60px rgba(0,0,0,.32); }
+:root[data-tahoe] .modal .actions button { border-radius: 999px; min-height: 36px; }
+:root[data-tahoe] .modal .actions .primary { background: var(--th-secim); color: #fff; box-shadow: none; }
+:root[data-tahoe] .modal input:not([type="checkbox"]):not([type="radio"]) { border-radius: 11px; }
+:root[data-tahoe] .toast { border-radius: 999px; background: rgba(40,41,46,.94); color: #fff; }
+:root[data-tahoe] :is(button, [tabindex], select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+:root[data-tahoe] .ca-ekran button:focus-visible { outline-offset: -4px; border-radius: 14px; }
+
+/* İnce kaydırma çubuğu */
+:root[data-tahoe] *::-webkit-scrollbar { width: 11px; height: 11px; }
+:root[data-tahoe] *::-webkit-scrollbar-button { display: none; }
+:root[data-tahoe] *::-webkit-scrollbar-track, :root[data-tahoe] *::-webkit-scrollbar-corner { background: transparent; }
+:root[data-tahoe] *::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 30%, transparent); border: 3px solid transparent; border-radius: 99px; background-clip: padding-box; }
+:root[data-tahoe] *::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 50%, transparent); }

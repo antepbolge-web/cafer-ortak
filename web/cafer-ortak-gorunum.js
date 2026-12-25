@@ -46,7 +46,7 @@
     uyguluyor = true;
     try {
       if (window.CaferTema && j.tema && j.tema !== simdi.tema) CaferTema.sec(j.tema);
-      if (window.CaferApple) ['palet', 'tasarim', 'renk', 'cam'].forEach(function (k) { if (j[k] && j[k] !== simdi[k]) CaferApple.sec(k, j[k]); });
+      if (window.CaferApple) ['palet', 'tasarim', 'renk', 'cam'].forEach(function (k) { if (j[k] && j[k] !== simdi[k]) CaferApple.sec(k, j[k], j.zaman); });
       else if (window.CaferTasarim && j.palet && j.palet !== simdi.palet) CaferTasarim.sec(j.palet === 'yok' ? 'aile' : j.palet);
       var d = {};
       if (j.yazi && j.yazi !== simdi.yazi) d.yazi = j.yazi;
