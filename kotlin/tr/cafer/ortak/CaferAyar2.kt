@@ -51,7 +51,8 @@ class CaferAyar2(
     private val kapat: () -> Unit,
     private val temaDegisti: () -> Unit
 ) {
-    class Palet(val zemin: Int, val kart: Int, val yazi: Int, val soluk: Int, val cizgi: Int, val koyu: Boolean)
+    /** tahoeUst doluysa macOS Tahoe görünümü çizilir: o renkten zemine inen degrade, hap düğmeler, 20 köşe çizgisiz kartlar. */
+    class Palet(val zemin: Int, val kart: Int, val yazi: Int, val soluk: Int, val cizgi: Int, val koyu: Boolean, val tahoeUst: Int? = null)
 
     /**
      * Bir satır. tik verilirse sağda "›" çıkar; git verilirse o alt sayfaya geçer.
@@ -142,13 +143,14 @@ class CaferAyar2(
     /** Uygulamanın ekrana koyacağı kök görünüm. */
     val kok: LinearLayout = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(p.zemin)
+        if (p.tahoeUst != null) background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(p.tahoeUst, p.zemin, p.zemin, p.zemin))
+        else setBackgroundColor(p.zemin)
         val ust = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(p.kart)
+            if (p.tahoeUst == null) setBackgroundColor(p.kart)
             minimumHeight = dp(56)
-            setPadding(dp(6), 0, dp(6), 0)
+            if (p.tahoeUst != null) setPadding(dp(14), dp(8), dp(14), dp(8)) else setPadding(dp(6), 0, dp(6), 0)
         }
         geriDugme.apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
@@ -161,11 +163,25 @@ class CaferAyar2(
             setPadding(dp(4), dp(10), dp(8), dp(10))
             setOnClickListener { kapat() }
         }
+        if (p.tahoeUst != null) {
+            // Tahoe: iki yanda hap düğme, ortada başlık; hap yazısı kadar geniş, dokunma alanı 44 dp
+            val hap = { v: TextView ->
+                v.gravity = Gravity.CENTER
+                v.minHeight = dp(44)
+                v.setPadding(dp(16), 0, dp(16), 0)
+                v.background = GradientDrawable().apply { setColor(p.kart); cornerRadius = dp(22).toFloat() }
+                FrameLayout(a).apply { addView(v, FrameLayout.LayoutParams(WRAP, dp(44), Gravity.CENTER_VERTICAL or (if (v === bitti) Gravity.END else Gravity.START))) }
+            }
+            ust.addView(hap(geriDugme), LinearLayout.LayoutParams(0, WRAP, 1f))
+            ust.addView(baslik, LinearLayout.LayoutParams(0, WRAP, 1f))
+            ust.addView(hap(bitti), LinearLayout.LayoutParams(0, WRAP, 1f))
+        } else {
         ust.addView(geriDugme, LinearLayout.LayoutParams(0, MATCH, 1f))
         ust.addView(baslik, LinearLayout.LayoutParams(0, WRAP, 1.4f))
         ust.addView(bitti, LinearLayout.LayoutParams(0, MATCH, 1f))
+        }
         addView(ust, LinearLayout.LayoutParams(MATCH, WRAP))
-        addView(View(a).apply { setBackgroundColor(p.cizgi) }, LinearLayout.LayoutParams(MATCH, 1))
+        if (p.tahoeUst == null) addView(View(a).apply { setBackgroundColor(p.cizgi) }, LinearLayout.LayoutParams(MATCH, 1))
         addView(govde, LinearLayout.LayoutParams(MATCH, 0, 1f))
     }
 
@@ -224,16 +240,16 @@ class CaferAyar2(
     }
 
     private fun bolumCiz(s: LinearLayout, b: Bolum) {
-        s.addView(yazi(b.baslik.uppercase(java.util.Locale("tr")), 13f, p.soluk, true).apply {
-            letterSpacing = 0.06f
+        s.addView(yazi(if (p.tahoeUst != null) b.baslik else b.baslik.uppercase(java.util.Locale("tr")), if (p.tahoeUst != null) 15f else 13f, p.soluk, true).apply {
+            if (p.tahoeUst == null) letterSpacing = 0.06f
             setPadding(dp(16), dp(22), dp(16), dp(8))
         })
         val g = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
                 setColor(p.kart)
-                cornerRadius = dp(14).toFloat()
-                setStroke(1, karis(p.cizgi, p.kart, 0.3f))
+                cornerRadius = dp(if (p.tahoeUst != null) 20 else 14).toFloat()
+                if (p.tahoeUst == null) setStroke(1, karis(p.cizgi, p.kart, 0.3f))
             }
             clipToOutline = true
         }

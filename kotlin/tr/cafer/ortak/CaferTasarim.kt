@@ -36,13 +36,19 @@ class CaferTasarim(
     val kose: Float, val hap: Float,
     val koyu: Boolean,
     /** Büyük rakamların yazı ailesi (Typeface.create). */
-    val font: String
+    val font: String,
+    /** macOS Tahoe (26.12.2026): zemin yukarıdan aşağı degrade, kartlar çizgisiz. zemin = üst renk (saat çubuğu), zemin2 = sayfa rengi. */
+    val tahoe: Boolean = false
 ) {
     /** Ortak ayar ekranının paleti aynı renklerden. */
-    val palet get() = CaferAyar2.Palet(zemin, kartDolu, yazi, soluk, cizgiDolu, koyu)
+    val palet get() = CaferAyar2.Palet(if (tahoe) zemin2 else zemin, kartDolu, yazi, soluk, cizgiDolu, koyu, if (tahoe) zemin else null)
 
-    /** Sayfa zemini (soldan üstten sağa alta hafif geçiş). */
-    fun zeminCizim() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(zemin, zemin2))
+    /** Sayfa zemini: soldan üstten sağa alta hafif geçiş; Tahoe'da üstte mavimsi, ilk üçte birde sayfa rengine iner. */
+    fun zeminCizim() = if (tahoe) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(zemin, zemin2, zemin2, zemin2))
+        else GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(zemin, zemin2))
+
+    /** Seçili öğenin açık tonlu zemini (sekme, satır). */
+    val vurguAcik get() = (vurgu and 0x00FFFFFF) or (if (koyu) 0x42000000 else 0x21000000)
 
     /** Köşeli kutu: dolgu ve çizgi null verilirse çizilmez. koseDp verilmezse kart köşesi. */
     fun kutu(c: Context, dolgu: Int? = kart, koseDp: Float = kose, cizgiRenk: Int? = cizgi) = GradientDrawable().apply {
@@ -88,25 +94,44 @@ class CaferTasarim(
 
         fun ad(c: Context): String = SECENEKLER.first { it.first == secim(c) }.second
 
+        /**
+         * Tahoe'ya geçiş (26.12.2026): uygulamanın Tahoe'lu ilk sürümünde bir kez çağrılır (Application ya da ilk ekranın attachBaseContext'i,
+         * renkler okunmadan önce); tasarımı macOS yapar. Kullanıcı sonra başka tasarım seçerse o kalır. Geçtiyse true.
+         */
+        @JvmStatic
+        fun tahoeyeGec(c: Context): Boolean {
+            if (sp(c).contains("tahoe")) return false
+            sp(c).edit().putString("secim", "macos").putString("tahoe", "1").apply()
+            return true
+        }
+
+        /** macOS Tahoe renkleri, ailenin 7 temasına göre (web eşi: cafer-tahoe-tel.css). */
+        private fun tahoe(z1: Long, tz: Long, tk: Long, ty: Long, ts: Long, tc: Long, koyu: Boolean) = CaferTasarim(
+            z1.toInt(), tz.toInt(), tk.toInt(), tk.toInt(), ty.toInt(), ts.toInt(), 0, tc.toInt(),
+            if (koyu) 0xFF2E8FFF.toInt() else 0xFF0062CC.toInt(), if (koyu) 0xFF6CB4FF.toInt() else 0xFF0062CC.toInt(),
+            20f, 99f, koyu, "sans-serif", true)
+
+        private fun tahoeRenk(c: Context): CaferTasarim = when (CaferAyar2.Tema.secim(c).let { if (it == "oto") (if (gece(c)) "koyu" else "acik") else it }) {
+            "beyaz" -> tahoe(0xFFFFFFFF, 0xFFFFFFFF, 0xFFF4F5F8, 0xFF1D1D1F, 0xFF5F6068, 0xFFE6E6EB, false)
+            "acikgri" -> tahoe(0xFFD9DBE1, 0xFFE6E7EB, 0xFFFFFFFF, 0xFF1D1D1F, 0xFF56575F, 0xFFD8D8DE, false)
+            "papirus" -> tahoe(0xFFEADFC4, 0xFFF5ECD7, 0xFFFFFAF0, 0xFF3B2F1E, 0xFF6A5A40, 0xFFE6D9B8, false)
+            "koyu" -> tahoe(0xFF18233A, 0xFF121215, 0xFF222226, 0xFFF5F5F7, 0xFFA9AAB2, 0xFF37373D, true)
+            "turkuaz" -> tahoe(0xFF0B3335, 0xFF051B1D, 0xFF103A3D, 0xFFEAF6F4, 0xFFA9CAC6, 0xFF1E5256, true)
+            else -> tahoe(0xFFE7EEFB, 0xFFF3F3F7, 0xFFFFFFFF, 0xFF1D1D1F, 0xFF5F6068, 0xFFE6E6EB, false)
+        }
+
         fun kaydet(c: Context, id: String) {
             sp(c).edit().putString("secim", id).apply()
             uygula(c)
         }
 
         /** Seçili tasarım; "aile" ise null. */
-        fun etkin(c: Context): CaferTasarim? = when (secim(c).let { if (macos(it)) (if (gece(c)) "macos" else "macosacik") else it }) {
+        fun etkin(c: Context): CaferTasarim? = when (secim(c)) {
             "ios" -> CaferTasarim(
                 0xFFF2F2F7.toInt(), 0xFFF2F2F7.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
                 0xFF000000.toInt(), 0xFF6C6C70.toInt(), 0xFFE5E5EA.toInt(), 0xFFE5E5EA.toInt(),
                 0xFF007AFF.toInt(), 0xFF007AFF.toInt(), 14f, 18f, false, "sans-serif-thin")
-            "macos" -> CaferTasarim(
-                0xFF2B2D3A.toInt(), 0xFF1D1E26.toInt(), 0x14FFFFFF, 0xFF2C2D36.toInt(),
-                0xFFF5F5F7.toInt(), 0xFFA1A1A6.toInt(), 0x24FFFFFF, 0xFF3A3B45.toInt(),
-                0xFF0A84FF.toInt(), 0xFF64D2FF.toInt(), 12f, 7f, true, "sans-serif-light")
-            "macosacik" -> CaferTasarim(
-                0xFFECECEE.toInt(), 0xFFF6F6F7.toInt(), 0xCCFFFFFF.toInt(), 0xFFF6F6F7.toInt(),
-                0xFF1D1D1F.toInt(), 0xFF6E6E73.toInt(), 0xFFD2D2D7.toInt(), 0xFFD2D2D7.toInt(),
-                0xFF007AFF.toInt(), 0xFF007AFF.toInt(), 12f, 7f, false, "sans-serif-light")
+            "macos", "macosacik" -> tahoeRenk(c)   // 26.12.2026: macOS = Tahoe; açık/koyu ve renk tonu Tema'dan
             "material" -> CaferTasarim(
                 0xFFF4F8F1.toInt(), 0xFFF4F8F1.toInt(), 0xFFE1EBDD.toInt(), 0xFFE1EBDD.toInt(),
                 0xFF191D17.toInt(), 0xFF42493F.toInt(), 0xFFC2CBBD.toInt(), 0xFFC2CBBD.toInt(),
