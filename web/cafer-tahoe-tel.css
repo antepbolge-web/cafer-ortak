@@ -1,0 +1,34 @@
+/* Cafer Ailesi telefon — macOS Tahoe ortak renkleri ve Ayarlar ekranı (26.12.2026).
+   cafer-tasarim.js kullanan uygulamalarda stil dosyasından sonra, uygulamanın kendi tahoe-tel.css'inden önce yüklenir.
+   Yalnız data-tahoe varken çalışır. Renk adları her uygulamada farklı olduğundan en altta takma adlar vardır. */
+:root[data-tahoe]{--z1:#e7eefb;--zm:#eaf0f9;--tz:#f3f3f7;--tk:#ffffff;--ty:#1d1d1f;--ts:#5f6068;--tc:#e6e6eb;--th:#eef0f5;--kir:#c9252d;--yes:#1f7a37;--pay:40px;--dolgu:#0062cc;--dolu:#0a7aff;--va:#0062cc;color-scheme:light}
+:root[data-tahoe][data-theme=beyaz]{--z1:#ffffff;--zm:#ffffff;--tz:#ffffff;--tk:#f4f5f8}
+:root[data-tahoe][data-theme=acikgri]{--z1:#d9dbe1;--zm:#dfe1e6;--tz:#e6e7eb;--tc:#d8d8de;--ts:#56575f}
+:root[data-tahoe][data-theme=papirus]{--z1:#eadfc4;--zm:#efe5cd;--tz:#f5ecd7;--tk:#fffaf0;--ty:#3b2f1e;--ts:#6a5a40;--tc:#e6d9b8;--th:#f1e6cc}
+:root[data-tahoe][data-theme=dark]{--z1:#18233a;--zm:#161d2e;--tz:#121215;--tk:#222226;--ty:#f5f5f7;--ts:#a9aab2;--tc:#37373d;--th:#2e2e34;--va:#6cb4ff;--kir:#ff8078;--yes:#5fd57f;color-scheme:dark}
+:root[data-tahoe][data-theme=turkuaz]{--z1:#0b3335;--zm:#08282a;--tz:#051b1d;--tk:#103a3d;--ty:#eaf6f4;--ts:#a9cac6;--tc:#1e5256;--th:#164a4e;--va:#6cb4ff;--kir:#ff8078;--yes:#5fd57f;color-scheme:dark}
+:root[data-tahoe]{--tzemin:linear-gradient(var(--z1),var(--zm) 90px,var(--tz) 260px);--vz:color-mix(in srgb,var(--dolu) 13%,transparent);--tcam:color-mix(in srgb,var(--tk) 86%,transparent);--camk:color-mix(in srgb,var(--ty) 9%,transparent);--go:0 1px 3px #0000000f,0 6px 18px #0000000a;--gg:0 1px 2px #0000001a,0 6px 16px #00000014;--bul:blur(24px) saturate(170%);--tfont:-apple-system,"SF Pro Text",Roboto,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+:root[data-tahoe]:is([data-theme=dark],[data-theme=turkuaz]){--vz:color-mix(in srgb,var(--dolu) 26%,transparent);--go:0 1px 2px #0006;--gg:0 6px 18px #0007}
+/* takma adlar: Defter, Sağlık, Vakit, Kıble, Kim Arıyor (--zemin…), Depolama ve PDF Araç (--bg…) */
+:root[data-tahoe]{--zemin:var(--tz);--kart:var(--tk);--yazi:var(--ty);--soluk:var(--ts);--cizgi:var(--tc);--dugme:var(--tk);--dugme-cizgi:transparent;--cam:var(--tcam);--kilit:var(--ts);--t-kose:20px;--t-hap:99px}
+:root[data-tahoe] body .ca-ekran{background:linear-gradient(var(--z1),var(--zm) 90px,var(--tz) 260px)!important;color:var(--ty);--ca-v:var(--va)}
+:root[data-tahoe] body .ca-ust{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+:root[data-tahoe] body .ca-ust b{font-size:19px;font-weight:700}
+:root[data-tahoe] body .ca-ust button{min-height:42px;padding:0 16px;border-radius:99px;background:var(--tcam)!important;box-shadow:var(--gg);color:var(--va)!important}
+:root[data-tahoe] body .ca-grup{border:0!important;border-radius:20px!important;background:var(--tk)!important;box-shadow:var(--go)}
+:root[data-tahoe] body .ca-bb{font-size:14.5px!important;font-weight:600;letter-spacing:0!important;text-transform:none!important;color:var(--ts)!important;margin:16px 0 6px 6px!important}
+:root[data-tahoe] body .ca-sim{border-radius:9px!important}
+:root[data-tahoe] body .ca-ad small,:root[data-tahoe] body .ca-deger,:root[data-tahoe] body .ca-dip{color:var(--ts)!important}
+:root[data-tahoe] body .ca-ust .ca-geri{width:42px;min-width:42px;padding:0!important;display:flex;align-items:center;justify-content:center;margin-left:14px}
+:root[data-tahoe] body .ca-ust button:not(.ca-geri){margin-right:14px}
+:root[data-tahoe] body .ca-ekran{--ca-vurgu:var(--va)}
+:root[data-tahoe] body .ca-ekran .ca-satir[aria-checked=true] .ca-anahtar{background:var(--dolgu)}
+:root[data-tahoe] body .ca-ust .ca-geri[hidden]{visibility:hidden}
+:root[data-tahoe] body .ca-ekran .ca-ust{gap:8px;padding:0 14px}
+:root[data-tahoe] body .ca-ekran .ca-ust b{flex:1;text-align:center}
+:root[data-tahoe] body .ca-ekran .ca-ust button{flex:none;text-align:center;margin:0;min-width:76px}
+:root[data-tahoe] body .ca-ekran .ca-ust .ca-geri{width:46px;min-width:46px}
+:root[data-tahoe] body .ca-ekran .ca-ust .ca-geri::before{padding:0 3px 4px 0}
+:root[data-tahoe] body .ca-ekran .ca-ust .ca-geri{font-size:0!important}
+:root[data-tahoe] body .ca-ekran .ca-ust .ca-geri::before{content:"‹";font-size:30px;line-height:1;font-weight:400}
+:root[data-tahoe] body .ca-ekran .ca-ust button:active{background:var(--th)!important}
