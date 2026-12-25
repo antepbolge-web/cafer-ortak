@@ -95,7 +95,7 @@
   // zaman: seçim ortak görünüm dosyasından geldiyse dosyanın zamanı (cafer-ortak-gorunum.js)
   function sec(k, v, zaman) {
     try { localStorage.setItem(A[k][0], v); } catch (e) {}
-    if (tahoeVar && !(zaman <= tIlk) && (k === 'tasarim' || k === 'palet')) tYaz('acik', oku('tasarim') === 'apple' && /^(yok|macos|macosacik|macosoto)$/.test(oku('palet')) ? 'acik' : 'kapali');
+    if (tahoeVar && !(zaman <= tIlk) && (k === 'tasarim' || k === 'palet')) tYaz('acik', oku('tasarim') === 'apple' && (kip === 'tel' ? /^macos/ : /^(yok|macos|macosacik|macosoto)$/).test(oku('palet')) ? 'acik' : 'kapali');
     uygula();
     dinleyiciler.forEach(function (f) { try { f(k, v); } catch (e) {} });
   }
