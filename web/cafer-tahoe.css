@@ -41,7 +41,62 @@
 :root[data-tahoe] .toast { border-radius: 999px; background: rgba(40,41,46,.94); color: #fff; }
 :root[data-tahoe] :is(button, [tabindex], select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-:root[data-tahoe] .ca-ekran button:focus-visible { outline-offset: -4px; border-radius: 14px; }
+/* Ayarlar ekranı (cafer-ayar2.js): macOS Tahoe Sistem Ayarları düzeni. Solda yüzen liste, sağda sayfa adı ve yuvarlak gruplar */
+.ca-sim svg { display: none; }
+.ca-sim i { font-style: normal; }
+:root[data-tahoe] .ca-ekran { --ca-soluk: var(--muted); --ca-vurgu: var(--th-secim); font: 400 var(--fs, 15px)/1.35 var(--ap-font, system-ui); background: var(--bg); }
+:root[data-tahoe]:is([data-theme="dark"], [data-theme="turkuaz"]) .ca-ekran { --ca-vurgu: color-mix(in srgb, var(--accent) 70%, #fff); }
+:root[data-tahoe] .ca-ekran .ca-sim { box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); width: 26px; height: 26px; border-radius: 7px; font-size: 13px; background-image: linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,0)); }
+:root[data-tahoe] .ca-ekran .ca-sim svg { display: block; width: 17px; height: 17px; }
+:root[data-tahoe] .ca-ekran .ca-sim i { display: none; }
+:root[data-tahoe] .ca-ekran .ca-ust { min-height: 60px; gap: 10px; padding: 0 16px 0 24px; border: 0; background: transparent; }
+:root[data-tahoe] .ca-ekran .ca-ust b { flex: 1; text-align: left; font-size: calc(var(--fs, 15px) * 1.42); font-weight: 700; }
+:root[data-tahoe] .ca-ekran .ca-ust button { flex: none; width: auto; min-width: 0; min-height: 36px; padding: 0 17px; border-radius: 999px; background: var(--th-kap); box-shadow: var(--th-kenar); color: var(--text); font: 600 calc(var(--fs, 15px) * .95)/1 var(--ap-font, system-ui); text-align: center; }
+:root[data-tahoe] .ca-ekran .ca-ust button.ca-geri[hidden] { display: none; }
+:root[data-tahoe] .ca-ekran .ca-ust button.ca-bitti { background: var(--th-secim); color: #fff; box-shadow: none; }
+:root[data-tahoe] .ca-ekran .ca-bb { margin: 20px 12px 7px; font-size: calc(var(--fs, 15px) * .95); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+:root[data-tahoe] .ca-ekran .ca-bb.ca-ayni { display: none; }
+:root[data-tahoe] .ca-ekran .ca-bb.ca-ayni + .ca-grup { margin-top: 4px; }
+:root[data-tahoe] .ca-ekran .ca-grup { border: 0; border-radius: 18px; background: var(--th-kart); }
+:root[data-tahoe] .ca-ekran .ca-grup > * + * { border-top: 0; box-shadow: inset 0 1px 0 var(--th-ust); }
+:root[data-tahoe] .ca-ekran .ca-satir { min-height: 44px; gap: 11px; padding: 6px 15px; }
+:root[data-tahoe] .ca-ekran .ca-satir:hover:not(:disabled):not(.ca-secili) { background: var(--th-ust); }
+:root[data-tahoe] .ca-ekran .ca-ad small { font-size: calc(var(--fs, 15px) * .82); }
+:root[data-tahoe] .ca-ekran .ca-deger { font-size: calc(var(--fs, 15px) * .92); }
+:root[data-tahoe] .ca-ekran .ca-ok::after { font-size: 19px; }
+:root[data-tahoe] .ca-ekran .ca-nokta { width: 22px; height: 22px; border-color: color-mix(in srgb, var(--text) 22%, transparent); }
+:root[data-tahoe] .ca-ekran .ca-dip { font-size: calc(var(--fs, 15px) * .84); }
+:root[data-tahoe] .ca-ekran .ca-satir[aria-pressed=true] { font-weight: 600; }
+:root[data-tahoe] .ca-ekran .ca-satir[aria-pressed=true]::after { font-size: 17px; }
+:root[data-tahoe] .ca-ekran .ca-anahtar { width: 42px; height: 24px; border-radius: 999px; background: color-mix(in srgb, var(--text) 24%, var(--bg)); }
+:root[data-tahoe] .ca-ekran .ca-anahtar::after { width: 24px; height: 20px; border-radius: 999px; }
+:root[data-tahoe] .ca-ekran .ca-satir[aria-checked=true] .ca-anahtar { background: var(--th-secim); }
+:root[data-tahoe] .ca-ekran .ca-satir[aria-checked=true] .ca-anahtar::after { transform: translateX(14px); }
+:root[data-tahoe] .ca-ekran :is(.ca-satir, .ca-ust button):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:root[data-tahoe] .ca-ekran .ca-ust button:focus-visible { outline-offset: 2px; }
+@media (min-width: 900px) {
+  :root[data-tahoe] .ca-ekran { inset: max(20px, 5vh) max(24px, calc((100vw - 980px) / 2)); display: grid; grid-template: "l u" 60px "l s" minmax(0, 1fr) / 318px minmax(0, 1fr); border-radius: 26px; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(0,0,0,.28), 0 24px 70px rgba(0,0,0,.40); }
+  :root[data-tahoe] .ca-ekran[hidden] { display: none; }
+  :root[data-tahoe] .ca-ekran .ca-ust { grid-area: u; }
+  :root[data-tahoe] .ca-ekran .ca-ust .ca-geri.ca-goster { min-width: 0; }
+  :root[data-tahoe] .ca-ekran .ca-govde { display: contents; }
+  :root[data-tahoe] .ca-ekran .ca-govde > .ca-sayfa { grid-area: s; padding: 0 20px 24px 12px; }
+  :root[data-tahoe] .ca-ekran .ca-govde > .ca-sayfa[data-sayfa=ana] { grid-area: l; margin: 9px; padding: 4px 9px 14px; border: 0; border-radius: 19px; background: color-mix(in srgb, var(--th-zemin) 62%, var(--bg)); box-shadow: var(--th-kenar); }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-bb { margin: 14px 9px 4px; font-size: calc(var(--fs, 15px) * .8); font-weight: 600; color: var(--muted); }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-grup { border-radius: 0; background: transparent; overflow: visible; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-grup > * + * { box-shadow: none; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-satir { min-height: 35px; gap: 9px; margin: 1px 0; padding: 4px 9px; border-radius: 10px; font-size: calc(var(--fs, 15px) * .95); }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-sim { width: 23px; height: 23px; border-radius: 6px; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-sim svg { width: 15px; height: 15px; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-deger { font-size: calc(var(--fs, 15px) * .84); white-space: nowrap; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-ok { display: none; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-anahtar { width: 36px; height: 21px; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-anahtar::after { width: 20px; height: 17px; }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-satir[aria-checked=true] .ca-anahtar::after { transform: translateX(12px); }
+  :root[data-tahoe] .ca-ekran [data-sayfa=ana] .ca-dip { margin: 8px 9px 0; padding: 0; font-size: calc(var(--fs, 15px) * .78); }
+  :root[data-tahoe] .ca-ekran .ca-satir.ca-secili, :root[data-tahoe] .ca-ekran .ca-satir.ca-secili:hover { background: var(--th-secim); color: #fff; }
+  :root[data-tahoe] .ca-ekran .ca-satir.ca-secili :is(small, .ca-deger) { color: #fff; }
+}
 
 /* İnce kaydırma çubuğu */
 :root[data-tahoe] *::-webkit-scrollbar { width: 11px; height: 11px; }
