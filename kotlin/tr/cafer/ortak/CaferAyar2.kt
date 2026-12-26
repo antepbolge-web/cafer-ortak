@@ -295,15 +295,17 @@ class CaferAyar2(
             o.anahtar != null -> {
                 val sw = Switch(a).apply {
                     isChecked = o.anahtar
-                    val durum = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-                    thumbTintList = ColorStateList(durum, intArrayOf(Color.WHITE, Color.WHITE))
-                    trackTintList = ColorStateList(durum, intArrayOf(0xFF34C759.toInt(), karis(p.yazi, p.kart, 0.75f)))
-                    // 26.12.2026: sistemin hazır çizimi yeşili yarı saydam boyuyordu; kendi kapsülümüz tam renk çizer.
-                    trackDrawable = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(15).toFloat(); setSize(dp(56), dp(30)) }
+                    // 26.12.2026: HyperOS trackTintList'i uygulamıyor (ray bembeyaz kaldı); renk boyamayla değil, doğrudan çizilir.
+                    thumbTintList = null
+                    trackTintList = null
+                    val ray = GradientDrawable().apply { cornerRadius = dp(15).toFloat(); setSize(dp(56), dp(30)) }
+                    fun boya(acik: Boolean) = ray.setColor(if (acik) 0xFF34C759.toInt() else karis(p.yazi, p.kart, 0.65f))
+                    boya(o.anahtar)
+                    trackDrawable = ray
                     val top = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setSize(dp(26), dp(26)) }
                     thumbDrawable = android.graphics.drawable.LayerDrawable(arrayOf(top)).apply { setLayerInset(0, dp(2), dp(2), dp(2), dp(2)) }
                     switchMinWidth = dp(56)
-                    setOnCheckedChangeListener { _, b -> o.anahtarYaz?.invoke(b) }
+                    setOnCheckedChangeListener { _, b -> boya(b); o.anahtarYaz?.invoke(b) }
                 }
                 y.addView(sw, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(8) })
                 y.setOnClickListener { sw.toggle() }
